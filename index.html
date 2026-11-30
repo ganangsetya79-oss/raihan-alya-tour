@@ -1295,6 +1295,26 @@ img,svg,video,canvas{max-width:100%}
 <!-- RAIHAN_JAMAAH_GROUP_AND_CREATED_SORT_V1 -->
 <style id="raihanJamaahGroupSortFilters">@media(max-width:700px){.jamaah-list-filters .search,.jamaah-list-filters .jamaah-departure-filter{flex:1 1 100%;min-width:0!important;width:100%!important;max-width:100%!important}}</style>
 
+
+<style id="recommendation-letter-style">
+.recommendation-panel{border:1px solid #dce8e3}
+.recommendation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
+.recommendation-field{min-width:0}.recommendation-wide{grid-column:1/-1}
+.recommendation-field>label{display:block;font-size:12px;font-weight:700;color:#40564d;margin-bottom:5px}
+.recommendation-field input{width:100%;min-width:0;padding:10px 11px;border:1px solid #d7e1dc;border-radius:8px;background:#fff;font-size:13px}
+.recommendation-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:210px;overflow:auto;padding:8px;border:1px solid #dce6e1;border-radius:9px;background:#fbfdfc}
+.recommendation-option{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #e6ece8;border-radius:7px;background:#fff;font-size:12px;cursor:pointer;min-width:0}
+.recommendation-option input{width:16px;height:16px;flex:none;accent-color:#1f705d}
+.recommendation-option span{min-width:0;overflow-wrap:anywhere}
+.recommendation-birth-list{display:grid;gap:8px;margin-top:8px}
+.recommendation-birth-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;padding:10px;border:1px solid #e3ebe7;border-radius:8px;background:#fbfdfc}
+.recommendation-birth-row strong{grid-column:1/-1;font-size:12px;color:#31594d}
+.recommendation-birth-row label{font-size:10px;color:#65756e}
+.recommendation-birth-row input{margin-top:4px;font-size:12px}
+.recommendation-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px;padding-top:14px;border-top:1px solid #e8efeb}
+@media(max-width:650px){.recommendation-grid{grid-template-columns:1fr}.recommendation-wide{grid-column:1}.recommendation-picker{grid-template-columns:1fr}.recommendation-birth-row{grid-template-columns:1fr}.recommendation-birth-row strong{grid-column:1}.recommendation-actions{flex-wrap:wrap}.recommendation-actions button{flex:1}}
+</style>
+
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
@@ -1711,8 +1731,27 @@ img,svg,video,canvas{max-width:100%}
   </div>
 </section>
 
+
 <section id="dokumen" class="hidden">
   <div class="top"><h1>Dokumen Jamaah</h1></div>
+  <div class="panel recommendation-panel">
+    <div class="panel-head"><div><h2>Surat Rekomendasi Paspor Haji/Umroh</h2><div class="muted">Buat surat perorangan atau beberapa jamaah dengan format surat PT. Raihan Alya Tour.</div></div><span class="badge paid">PDF / A4</span></div>
+    <div class="recommendation-grid">
+      <div class="recommendation-field recommendation-wide"><label for="recJamaahSearch">Cari dan pilih jamaah</label><input id="recJamaahSearch" type="search" placeholder="Cari nama / NIK / nomor HP..." oninput="renderRecommendationPicker()"></div>
+      <div class="recommendation-field recommendation-wide"><div id="recJamaahPicker" class="recommendation-picker"></div><div class="muted" id="recSelectedCount">0 jamaah dipilih</div></div>
+      <div class="recommendation-field"><label for="recNumber">Nomor Surat</label><input id="recNumber" value="___/SR-RA/XI/2026"></div>
+      <div class="recommendation-field"><label for="recDate">Tanggal Surat</label><input id="recDate" type="date"></div>
+      <div class="recommendation-field"><label for="recImmigration">Kantor Imigrasi Tujuan</label><input id="recImmigration" placeholder="Kantor Imigrasi Kelas I ..."></div>
+      <div class="recommendation-field"><label for="recCity">Kota pada tanggal surat</label><input id="recCity" value="Palangka Raya"></div>
+      <div class="recommendation-field"><label for="recYear">Tahun pelaksanaan</label><input id="recYear" value="1448/2027 M"></div>
+      <div class="recommendation-field"><label for="recDepartText">Teks tanggal berangkat</label><input id="recDepartText" placeholder="AWAL MUSIM HAJI 2027 / tanggal"></div>
+      <div class="recommendation-field"><label for="recReturnText">Teks tanggal kembali</label><input id="recReturnText" placeholder="SELESAI MUSIM HAJI 2027 / tanggal"></div>
+      <div class="recommendation-field recommendation-wide"><label>Data tempat dan tanggal lahir jamaah</label><div class="muted">Kolom ini perlu dilengkapi jika belum tersedia di database jamaah. Data akan disimpan di browser admin ini.</div><div id="recBirthEditors" class="recommendation-birth-list"><div class="muted">Pilih jamaah terlebih dahulu.</div></div></div>
+    </div>
+    <div class="recommendation-actions"><button type="button" class="btn secondary" onclick="resetRecommendationForm()">Reset</button><button type="button" class="btn" onclick="previewRecommendationLetter()">Preview & Cetak PDF</button></div>
+    <div class="muted" style="margin-top:9px">Catatan: Periksa kembali alamat, tempat/tanggal lahir, kantor imigrasi, dan nomor surat sebelum mencetak.</div>
+  </div>
+
   <div class="panel">
     <div class="panel-head"><div><h2>Rekap Kelengkapan Dokumen</h2></div><div class="bulk-tools"><button class="btn danger small-btn" type="button" onclick="deleteSelectedDocuments()">🗑️ Hapus Data Terpilih</button></div></div>
     <div class="form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0 16px">
@@ -2780,6 +2819,68 @@ function printUangMasuk(){
   w.document.write(`<!doctype html><html><head><title>Rekap Uang Masuk - Raihan Alya Tour</title><style>
   body{font-family:Arial,sans-serif;margin:30px;color:#222}h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 14px;font-size:15px}p{margin:4px 0 16px;color:#555}.summary{padding:12px;border:1px solid #ddd;margin:15px 0;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#f3f3f3}@media print{button{display:none}}
   </style></head><body><h1>RAIHAN ALYA TOUR</h1><h2>Melayani dengan Sepenuh Hati</h2><p>Rekap Uang Masuk${start||end?' | '+(start?formatDate(start):'Awal')+' s/d '+(end?formatDate(end):'Sekarang'):''}</p><div class="summary">Total Uang Masuk: ${money(total)} &nbsp; | &nbsp; Jumlah Transaksi: ${rows.length}</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Invoice</th><th>Jamaah</th><th>Nominal</th><th>Metode</th><th>Bank</th><th>Keterangan</th></tr></thead><tbody>${body||'<tr><td colspan="8">Tidak ada transaksi.</td></tr>'}</tbody></table>\x3Cscript>window.onload=()=>window.print()<\/script><script>
+
+<script id="recommendation-letter-feature">
+(function(){
+ const selected=new Set();
+ const STORE='raihan_recommendation_birth_v1';
+ const $=id=>document.getElementById(id);
+ const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const birthStore=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}};
+ const saveBirthStore=o=>{try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}};
+ function dateToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+ function dateDisplay(v){if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v)}
+ function getBirth(j){const all=birthStore();return all[String(j.id)]||{}}
+ window.renderRecommendationPicker=function(){
+   const box=$('recJamaahPicker');if(!box)return;
+   const q=String($('recJamaahSearch')?.value||'').trim().toLowerCase();
+   const rows=(typeof data!=='undefined'?data:[]).filter(j=>[j.nama,j.nik,j.hp,j.paket].some(v=>String(v||'').toLowerCase().includes(q)));
+   box.innerHTML=rows.map(j=>`<label class="recommendation-option"><input type="checkbox" value="${escHtml(j.id)}" ${selected.has(String(j.id))?'checked':''} onchange="toggleRecommendationJamaah(this.value,this.checked)"><span><b>${escHtml(j.nama||'-')}</b><small style="display:block;color:#78857f">${escHtml(j.nik||'NIK belum diisi')} · ${escHtml(j.paket||'Paket belum diisi')}</small></span></label>`).join('')||'<div class="muted">Jamaah tidak ditemukan.</div>';
+   const count=$('recSelectedCount');if(count)count.textContent=selected.size+' jamaah dipilih';
+ };
+ window.toggleRecommendationJamaah=function(id,checked){checked?selected.add(String(id)):selected.delete(String(id));renderRecommendationPicker();renderRecommendationBirthEditors()};
+ window.renderRecommendationBirthEditors=function(){
+   const box=$('recBirthEditors');if(!box)return;
+   const chosen=(typeof data!=='undefined'?data:[]).filter(j=>selected.has(String(j.id)));
+   if(!chosen.length){box.innerHTML='<div class="muted">Pilih jamaah terlebih dahulu.</div>';return}
+   box.innerHTML=chosen.map(j=>{const b=getBirth(j);return `<div class="recommendation-birth-row" data-rec-id="${escHtml(j.id)}"><strong>${escHtml(j.nama||'-')}</strong><label>Tempat lahir<input data-rec-field="birth_place" value="${escHtml(b.birth_place||'')}" placeholder="Contoh: Blora"></label><label>Tanggal lahir<input data-rec-field="birth_date" value="${escHtml(b.birth_date||'')}" placeholder="DD/MM/YYYY"></label><label style="grid-column:1/-1">Alamat untuk surat<input data-rec-field="address" value="${escHtml(b.address||j.alamat||'')}" placeholder="Alamat lengkap jamaah"></label></div>`}).join('');
+   box.querySelectorAll('[data-rec-field]').forEach(el=>el.addEventListener('change',()=>{const row=el.closest('[data-rec-id]'),id=row.dataset.recId,all=birthStore();all[id]={...(all[id]||{}),[el.dataset.recField]:el.value};saveBirthStore(all)}));
+ };
+ window.resetRecommendationForm=function(){selected.clear();$('recJamaahSearch').value='';$('recNumber').value='___/SR-RA/XI/'+new Date().getFullYear();$('recDate').value=dateToday();$('recImmigration').value='';$('recCity').value='Palangka Raya';$('recYear').value='1448/2027 M';$('recDepartText').value='';$('recReturnText').value='';renderRecommendationPicker();renderRecommendationBirthEditors()};
+ function line(j,i){
+   const b=getBirth(j),name=String(j.nama||'').toUpperCase(),addr=String(b.address||j.alamat||'-').toUpperCase();
+   const place=String(b.birth_place||'________________').toUpperCase(),dob=String(b.birth_date||'________________').toUpperCase();
+   const dep=$('recDepartText').value.trim()||'SESUAI JADWAL KEBERANGKATAN',ret=$('recReturnText').value.trim()||'SESUAI JADWAL KEPULANGAN';
+   return `<tr><td>${i+1}.</td><td>${escHtml(name)}</td><td>${escHtml(addr)}</td><td>${escHtml(place)},<br>${escHtml(dob)}</td><td>${escHtml(dep)}</td><td>${escHtml(ret)}</td></tr>`;
+ }
+ window.previewRecommendationLetter=function(){
+   const chosen=(typeof data!=='undefined'?data:[]).filter(j=>selected.has(String(j.id)));
+   if(!chosen.length){alert('Pilih minimal satu jamaah terlebih dahulu.');return}
+   const missing=chosen.filter(j=>{const b=getBirth(j);return !(b.birth_place||'').trim()||!(b.birth_date||'').trim()||!(b.address||j.alamat||'').trim()});
+   if(missing.length&&!confirm('Masih ada data tempat/tanggal lahir atau alamat yang belum lengkap untuk: '+missing.map(j=>j.nama).join(', ')+'. Tetap lanjutkan preview?'))return;
+   const logo=(document.querySelector('.dashboard-brand-logo img')||{}).src||'';
+   const number=$('recNumber').value.trim(),imm=$('recImmigration').value.trim()||'________________________',city=$('recCity').value.trim()||'Palangka Raya';
+   const date=dateDisplay($('recDate').value||dateToday()),year=$('recYear').value.trim()||'________';
+   const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat Rekomendasi Paspor</title><style>
+   @page{size:A4;margin:13mm 15mm}*{box-sizing:border-box}body{font-family:"Times New Roman",serif;color:#111;margin:0;font-size:11.5pt;line-height:1.28}.page{width:100%;position:relative}.watermark{position:fixed;inset:35% 0 auto;text-align:center;font: bold 42pt Arial;color:rgba(23,63,53,.045);transform:rotate(-28deg);z-index:-1;white-space:nowrap}.letterhead{display:flex;align-items:center;gap:12px;border-bottom:3px double #222;padding-bottom:8px}.letterhead img{width:76px;height:76px;object-fit:contain}.brand{font:bold 17pt Arial,sans-serif;color:#173f35;letter-spacing:.4px}.address{font:9pt Arial,sans-serif;line-height:1.4;margin-top:4px}.heading{text-align:center;font-weight:bold;font-size:13pt;line-height:1.2;margin:13px 0 9px;text-transform:uppercase}.meta{font-size:10.5pt;line-height:1.5;margin-bottom:12px}.recipient{width:48%;margin-left:auto;line-height:1.25}.body{margin-top:12px;text-align:justify}.identity{margin:8px 0}.identity div{display:grid;grid-template-columns:75px 12px 1fr}.jamaah{width:100%;border-collapse:collapse;margin:10px 0;font-size:8.5pt;table-layout:fixed}.jamaah th,.jamaah td{border:1px solid #222;padding:5px 4px;vertical-align:top;overflow-wrap:anywhere}.jamaah th{text-align:center;font-weight:bold}.jamaah td:first-child{text-align:center}.jamaah th:nth-child(1){width:5%}.jamaah th:nth-child(2){width:18%}.jamaah th:nth-child(3){width:27%}.jamaah th:nth-child(4){width:16%}.jamaah th:nth-child(5),.jamaah th:nth-child(6){width:17%}.clauses{padding-left:20px;margin:5px 0}.clauses li{padding-left:2px;margin:2px 0}.closing{margin-top:8px}.sign{width:44%;margin:20px 0 0 auto;text-align:center;line-height:1.35}.signspace{height:62px}.director{text-decoration:underline;font-weight:bold}.role{font-weight:bold}.foot{font-size:8pt;text-align:center;margin-top:8px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="page"><div class="watermark">RAIHAN ALYA TOUR</div><div class="letterhead">${logo?`<img src="${logo}">`:''}<div><div class="brand">PT. RAIHAN ALYA TOUR</div><div class="address">Alamat : Jl. Seth Adji No. 07 Palangka Raya – Kalteng – Indonesia<br>Telepon: 0536-3238880, Hp : 08115222772 - 082155805660 - 081349290960<br>Email : raihanalyawisata@yahoo.com</div></div></div>
+   <div class="heading">SURAT PERNYATAAN JAMINAN DAN REKOMENDASI PENERBITAN<br>PASPOR HAJI/UMROH</div>
+   <div class="meta">Nomor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${escHtml(number)}<br>Lampiran&nbsp;: -<br>Perihal&nbsp;&nbsp;&nbsp;&nbsp;: Surat Rekomendasi Penerbitan Paspor Jamaah Haji/Umroh</div>
+   <div class="recipient">Kepada<br>Yth. Kepala ${escHtml(imm)}<br>Di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>
+   <div class="body">Dengan hormat,<br>Yang bertanda tangan di bawah ini:<div class="identity"><div><span>Nama</span><span>:</span><span>H. M. Al Gifari, S.Sos.I</span></div><div><span>Jabatan</span><span>:</span><span>Direktur Utama PT. Raihan Alya Tour</span></div></div>Dengan ini menerangkan sekaligus memberikan jaminan kepada calon jamaah Haji/Umroh berikut:</div>
+   <table class="jamaah"><thead><tr><th>No</th><th>Nama</th><th>Alamat</th><th>Tempat, Tgl Lahir</th><th>Tgl Berangkat</th><th>Tgl Kembali</th></tr></thead><tbody>${chosen.map(line).join('')}</tbody></table>
+   <div class="body">Jamaah tersebut akan melaksanakan ibadah Haji/Umroh melalui PT. Raihan Alya Tour tahun ${escHtml(year)}.<br>Sehubungan dengan hal tersebut, kami memohon kepada Kepala ${escHtml(imm)} agar berkenan menerbitkan paspor atas nama tersebut. Kami menjamin bahwa:</div>
+   <ol class="clauses"><li>Jamaah berada di bawah tanggung jawab PT. Raihan Alya Tour selama perjalanan ibadah.</li><li>Paspor hanya digunakan untuk keperluan ibadah Haji/Umrah.</li><li>Jamaah akan kembali ke Indonesia sesuai jadwal dan tidak melakukan pelanggaran keimigrasian.</li><li>Apabila terjadi pelanggaran yang disebabkan oleh kelalaian kami, PT. Raihan Alya Tour bersedia bertanggung jawab sesuai ketentuan yang berlaku.</li></ol>
+   <div class="closing">Demikian surat ini dibuat untuk dipergunakan sebagaimana mestinya.</div>
+   <div class="sign">${escHtml(city)}, ${escHtml(date)}<br>PT. Raihan Alya Tour<div class="signspace"></div><div class="director">H. MOHAMMAD AL GIFARI S.Sos.I</div><div class="role">DIREKTUR</div></div>
+   </div><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>`;
+   const w=window.open('','_blank');if(!w){alert('Pop-up diblokir. Izinkan pop-up untuk mencetak surat.');return}w.document.open();w.document.write(html);w.document.close();
+ };
+ document.addEventListener('DOMContentLoaded',()=>{if($('recDate'))$('recDate').value=dateToday();renderRecommendationPicker()});
+ const oldShow=window.show;
+ if(typeof oldShow==='function'){window.show=function(id,btn){const r=oldShow.apply(this,arguments);if(id==='dokumen'){renderRecommendationPicker();renderRecommendationBirthEditors()}return r}}
+})();
+</script>
+
 </body></html>`);
   w.document.close();
 }
