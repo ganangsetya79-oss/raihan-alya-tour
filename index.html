@@ -2886,7 +2886,7 @@ function printUangMasuk(){
    return `<tr><td>${i+1}.</td><td>${escHtml(name)}</td><td>${escHtml(addr)}</td><td>${escHtml(place)},<br>${escHtml(dob)}</td><td>${escHtml(dep)}</td><td>${escHtml(ret)}</td></tr>`;
  }
  window.previewRecommendationLetter=function(){
-   const chosen=(typeof data!=='undefined'?data:[]).filter(j=>selected.has(String(j.id)));
+   const chosen=allRecommendationPeople().filter(j=>selected.has(String(j.id)));
    if(!chosen.length){alert('Pilih minimal satu jamaah terlebih dahulu.');return}
    const missing=chosen.filter(j=>{const b=getBirth(j);return !(b.birth_place||'').trim()||!(b.birth_date||'').trim()||!(b.address||j.alamat||'').trim()});
    if(missing.length&&!confirm('Masih ada data tempat/tanggal lahir atau alamat yang belum lengkap untuk: '+missing.map(j=>j.nama).join(', ')+'. Tetap lanjutkan preview?'))return;
