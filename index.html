@@ -415,23 +415,20 @@ tbody tr:hover{background:#f5faf7}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* ===== GREEN DOMINANT + COMET CURSOR EFFECT ===== */
-.dashboard-top{position:relative;isolation:isolate;overflow:hidden;padding:18px 20px 17px!important;margin:0 0 20px!important;border:1px solid rgba(30,105,76,.22);border-radius:18px;background:linear-gradient(118deg,#e8f5ed 0%,#f2f8f4 55%,#e3f0e8 100%);box-shadow:0 12px 32px rgba(24,78,55,.09);--pointer-x:50%;--pointer-y:50%}
-.dashboard-top::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(300px circle at var(--pointer-x) var(--pointer-y),rgba(255,255,255,.98) 0%,rgba(118,202,151,.48) 16%,rgba(49,143,91,.22) 34%,rgba(28,105,69,.08) 52%,transparent 72%);opacity:.95}
+/* ===== GREEN DOMINANT + SOFT SMOKE CURSOR EFFECT ===== */
+.dashboard-top{position:relative;isolation:isolate;overflow:hidden;padding:18px 20px 17px!important;margin:0 0 20px!important;border:1px solid rgba(30,105,76,.22);border-radius:18px;background:linear-gradient(118deg,#e8f5ed 0%,#f2f8f4 55%,#e3f0e8 100%);box-shadow:0 12px 32px rgba(24,78,55,.09)}
 .dashboard-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:0;pointer-events:none;background:linear-gradient(90deg,#174f38,#2d8a5b,#76b88a,#2d8a5b,#174f38)}
-.dashboard-top>*{position:relative;z-index:1}
-.dashboard-top h1{color:#174f38;background:none;-webkit-text-fill-color:initial}
+.dashboard-top>*{position:relative;z-index:1}.dashboard-top h1{color:#174f38;background:none;-webkit-text-fill-color:initial}
 .dashboard-live-datetime{color:#527363}.dashboard-live-sep{color:#b68b3b}.dashboard-welcome{color:#567064}
 .dashboard-greeting{padding:11px 13px;border:1px solid rgba(57,130,88,.17);border-radius:11px;background:rgba(255,255,255,.62);color:#315d43}
 .dashboard-greeting .greeting-name{color:#237347;font-weight:800}
 .dashboard-running{border-color:rgba(83,151,105,.23)!important;background:rgba(239,248,241,.88)!important}
 .dashboard-running-item strong{color:#1d7045}.dashboard-running-dot{background:#c69a43}
 .dashboard-user{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(8px)}.dashboard-top .header-action{background:rgba(255,255,255,.84)}
-.dashboard-comet{position:absolute;z-index:3;left:var(--pointer-x);top:var(--pointer-y);width:12px;height:12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0%,#eaffef 24%,#8bd6a5 52%,rgba(58,151,91,.15) 75%,transparent 100%);box-shadow:0 0 10px 4px rgba(111,207,145,.65),0 0 25px 9px rgba(57,143,83,.28);transform:translate(-50%,-50%);opacity:0;transition:left .12s ease-out,top .12s ease-out,opacity .2s ease}
-.dashboard-comet::after{content:"";position:absolute;right:7px;top:50%;width:125px;height:5px;border-radius:100%;transform:translateY(-50%) rotate(-9deg);transform-origin:right center;background:linear-gradient(90deg,transparent 0%,rgba(48,137,79,0) 8%,rgba(63,160,97,.12) 48%,rgba(140,218,161,.75) 88%,rgba(255,255,255,.98) 100%);filter:blur(2px)}
-.dashboard-top.comet-active .dashboard-comet{opacity:1}
-@media(max-width:650px){.dashboard-top{padding:15px 13px 15px!important;border-radius:15px}.dashboard-greeting{line-height:1.55}.dashboard-comet::after{width:75px}}
-@media(prefers-reduced-motion:reduce){.dashboard-comet{display:none}}
+.dashboard-smoke{position:absolute;z-index:3;left:var(--smoke-x);top:var(--smoke-y);width:var(--smoke-size);height:var(--smoke-size);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.45);filter:blur(8px);background:radial-gradient(circle at 42% 45%,rgba(255,255,255,.66) 0%,rgba(197,230,205,.48) 28%,rgba(91,157,111,.23) 56%,rgba(65,125,85,0) 76%);animation:ratSmokeDrift var(--smoke-duration) ease-out forwards}
+@keyframes ratSmokeDrift{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg)}15%{opacity:.55}55%{opacity:.28;transform:translate(calc(-50% + var(--smoke-drift)),calc(-50% - 16px)) scale(1.35) rotate(35deg)}100%{opacity:0;transform:translate(calc(-50% + var(--smoke-drift)),calc(-50% - 34px)) scale(2.1) rotate(70deg)}}
+@media(max-width:650px){.dashboard-top{padding:15px 13px 15px!important;border-radius:15px}.dashboard-greeting{line-height:1.55}}
+@media(prefers-reduced-motion:reduce){.dashboard-smoke{display:none}}
 /* ===== END VISUAL REFRESH ===== */
 </style><style id="room-bulk-delete-style">
 .room-bulk-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
@@ -5888,24 +5885,23 @@ function filterRoomMemberChoices(roomId,query=''){
 }
   
 
-// Komet cahaya hijau mengikuti gerakan kursor pada header dashboard.
-(function setupDashboardComet(){
+// Asap cahaya hijau lembut mengikuti gerakan kursor.
+(function setupDashboardSmoke(){
  const header=document.querySelector('.dashboard-top');
- if(!header||header.dataset.cometReady==='1')return;
- header.dataset.cometReady='1';
- const comet=document.createElement('span');
- comet.className='dashboard-comet';
- comet.setAttribute('aria-hidden','true');
- header.appendChild(comet);
+ if(!header||header.dataset.smokeReady==='1')return;
+ header.dataset.smokeReady='1';
+ let lastAt=0,lastX=0,lastY=0;
  header.addEventListener('pointermove',event=>{
-   const rect=header.getBoundingClientRect();
-   const x=Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100));
-   const y=Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100));
-   header.style.setProperty('--pointer-x',x+'%');
-   header.style.setProperty('--pointer-y',y+'%');
-   header.classList.add('comet-active');
+  const now=Date.now();if(now-lastAt<32)return;
+  const rect=header.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+  const distance=Math.hypot(x-lastX,y-lastY);lastAt=now;lastX=x;lastY=y;
+  const puff=document.createElement('span');puff.className='dashboard-smoke';puff.setAttribute('aria-hidden','true');
+  puff.style.setProperty('--smoke-x',x+'px');puff.style.setProperty('--smoke-y',y+'px');
+  puff.style.setProperty('--smoke-size',(18+Math.random()*22)+'px');
+  puff.style.setProperty('--smoke-duration',(850+Math.min(distance*5,450))+'ms');
+  puff.style.setProperty('--smoke-drift',((Math.random()-.5)*34)+'px');
+  header.appendChild(puff);puff.addEventListener('animationend',()=>puff.remove(),{once:true});
  });
- header.addEventListener('pointerleave',()=>header.classList.remove('comet-active'));
 })();
 
 // Muat ulang dashboard setelah 5 menit tanpa aktivitas pengguna.
