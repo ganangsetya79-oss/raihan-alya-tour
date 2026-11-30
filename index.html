@@ -2838,12 +2838,42 @@ function printUangMasuk(){
  const STORE='raihan_recommendation_birth_v1';
  const MANUAL_STORE='raihan_recommendation_manual_people_v1';
  const $=id=>document.getElementById(id);
- const immigrationOffices=[
- 'Aceh Barat','Aceh Tengah','Ambon','Atambua','Bagan Siapi-api','Balikpapan','Banda Aceh','Bandar Lampung','Bandung','Banjarbaru','Banjarmasin','Batam','Bekasi','Belakang Padang','Bengkalis','Bengkulu','Biak','Bitung','Blitar','Bogor','Bukittinggi','Cilacap','Cilegon','Cirebon','Dabo Singkep','Denpasar','Depok','Dumai','Entikong','Gorontalo','Jakarta Barat','Jakarta Pusat','Jakarta Selatan','Jakarta Timur','Jakarta Utara','Jambi','Jayapura','Jember','Kalianda','Karawang','Kediri','Kendari','Kepulauan Anambas','Kepulauan Meranti','Kepulauan Sangihe','Kotabumi','Kotabaru','Kotawaringin Timur','Kuala Kapuas','Kualanamu','Kupang','Labuan Bajo','Langsa','Lampung Selatan','Lampung Utara','Lingga','Lhokseumawe','Madiun','Makassar','Malang','Mamuju','Manado','Manokwari','Mataram','Maumere','Medan','Merauke','Meulaboh','Muara Enim','Natuna','Nunukan','Padang','Palangka Raya','Palembang','Palu','Pamekasan','Pangkal Pinang','Parepare','Pati','Pekanbaru','Pemalang','Pematang Siantar','Pontianak','Polewali Mandar','Putussibau','Ranai','Samarinda','Sambas','Sampit','Sanggau','Sangatta','Sarang','Sabang','Semarang','Serang','Sibolga','Sikka','Simalungun','Singkawang','Singaraja','Sorong','Sukabumi','Surakarta','Surabaya','Tabalong','Tahuna','Takengon','Tangerang','Tanjung Balai Asahan','Tanjung Pandan','Tanjung Perak','Tanjung Priok','Tanjung Redeb','Tanjung Uban','Tanjungpinang','Tarakan','Tasikmalaya','Tembagapura','Tembilahan','Ternate','Tobelo','Tual','Yogyakarta','Juanda','Soekarno-Hatta','Ngurah Rai','Kepulauan Karimun','Asahan','Tanah Bumbu','Berau','Belitung','Bintan','Buleleng','Sumbawa','Manggarai Barat','Halmahera Utara','Indragiri Hilir','Rokan Hilir','Tanjung Jabung Barat'
- ].map(name=>'Kantor Imigrasi '+name);
- const immigrationRenamedAliases=['Meulaboh','Takengon','Medan','Polonia','Pematang Siantar','Tanjung Balai Asahan','Tembilahan','Bagan Siapi-api','Selat Panjang','Kuala Tungkal','Dabo Singkep','Ranai','Tanjung Balai Karimun','Tanjung Uban','Tarempa','Tanjung Pandan','Kalianda','Kotabumi','Surabaya','Putussibau','Palangkaraya','Sampit','Banjarmasin','Batulicin','Tanjung Redeb','Singaraja','Sumbawa Besar','Maumere','Atambua','Labuan Bajo','Tahuna','Tobelo'];
- const immigrationCurrentNames=['Aceh Barat','Aceh Tengah','Kualanamu','Medan','Simalungun','Asahan','Indragiri Hilir','Rokan Hilir','Kepulauan Meranti','Tanjung Jabung Barat','Lingga','Natuna','Karimun','Bintan','Kepulauan Anambas','Belitung','Lampung Selatan','Lampung Utara','Juanda','Kapuas Hulu','Palangka Raya','Kotawaringin Timur','Banjarbaru','Tanah Bumbu','Berau','Buleleng','Sumbawa','Sikka','Belu','Manggarai Barat','Kepulauan Sangihe','Halmahera Utara'];
- const immigrationOptions=[...new Set([...immigrationOffices,...immigrationCurrentNames.map(n=>'Kantor Imigrasi '+n)])].sort((a,b)=>a.localeCompare(b,'id'));
+ const immigrationOptions=[
+ 'Kantor Imigrasi Kelas II Non TPI Aceh Barat',
+ 'Kantor Imigrasi Kelas II Non TPI Aceh Tengah',
+ 'Kantor Imigrasi Kelas I Khusus TPI Kualanamu',
+ 'Kantor Imigrasi Kelas I Non TPI Medan',
+ 'Kantor Imigrasi Kelas II Non TPI Simalungun',
+ 'Kantor Imigrasi Kelas II TPI Asahan',
+ 'Kantor Imigrasi Kelas II TPI Indragiri Hilir',
+ 'Kantor Imigrasi Kelas II TPI Rokan Hilir',
+ 'Kantor Imigrasi Kelas II TPI Kepulauan Meranti',
+ 'Kantor Imigrasi Kelas II TPI Tanjung Jabung Barat',
+ 'Kantor Imigrasi Kelas II Non TPI Lingga',
+ 'Kantor Imigrasi Kelas II TPI Natuna',
+ 'Kantor Imigrasi Kelas II TPI Karimun',
+ 'Kantor Imigrasi Kelas II TPI Bintan',
+ 'Kantor Imigrasi Kelas II TPI Kepulauan Anambas',
+ 'Kantor Imigrasi Kelas II TPI Belitung',
+ 'Kantor Imigrasi Kelas II TPI Lampung Selatan',
+ 'Kantor Imigrasi Kelas II Non TPI Lampung Utara',
+ 'Kantor Imigrasi Kelas I Khusus TPI Juanda',
+ 'Kantor Imigrasi Kelas III TPI Kapuas Hulu',
+ 'Kantor Imigrasi Kelas I Non TPI Palangka Raya',
+ 'Kantor Imigrasi Kelas II TPI Kotawaringin Timur',
+ 'Kantor Imigrasi Kelas I TPI Banjarbaru',
+ 'Kantor Imigrasi Kelas II TPI Tanah Bumbu',
+ 'Kantor Imigrasi Kelas III TPI Berau',
+ 'Kantor Imigrasi Kelas II TPI Buleleng',
+ 'Kantor Imigrasi Kelas II TPI Sumbawa',
+ 'Kantor Imigrasi Kelas II TPI Sikka',
+ 'Kantor Imigrasi Kelas II TPI Belu',
+ 'Kantor Imigrasi Kelas II TPI Manggarai Barat',
+ 'Kantor Imigrasi Kelas II TPI Kepulauan Sangihe',
+ 'Kantor Imigrasi Kelas II TPI Halmahera Utara',
+ 'Kantor Imigrasi Kelas I TPI Tanjung Perak'
+ ].sort((a,b)=>a.localeCompare(b,'id'));
+ function renderImmigrationOptions(){const list=$('recImmigrationOptions');if(list)list.innerHTML=immigrationOptions.map(n=>'<option value="'+escHtml(n)+'"></option>').join('')}
  const manualPeople=()=>{try{const v=JSON.parse(localStorage.getItem(MANUAL_STORE)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
  const saveManualPeople=rows=>{try{localStorage.setItem(MANUAL_STORE,JSON.stringify(rows))}catch(e){alert('Data tambahan tidak dapat disimpan di browser ini.')}};
  const allRecommendationPeople=()=>[...(typeof data!=='undefined'?data:[]),...manualPeople()];
