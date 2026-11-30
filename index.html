@@ -2889,7 +2889,6 @@ function printUangMasuk(){
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const birthStore=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}};
  const saveBirthStore=o=>{try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}};
- function renderImmigrationOptions(){const list=$('recImmigrationOptions');if(list)list.innerHTML=immigrationOptions.map(n=>'<option value="'+escHtml(n)+'"></option>').join('')}
  function dateToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
  function dateDisplay(v){if(!v)return '';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v)}
  function getBirth(j){const all=birthStore();return all[String(j.id)]||{}}
