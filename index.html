@@ -2820,7 +2820,10 @@ function printUangMasuk(){
   body{font-family:Arial,sans-serif;margin:30px;color:#222}h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 14px;font-size:15px}p{margin:4px 0 16px;color:#555}.summary{padding:12px;border:1px solid #ddd;margin:15px 0;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#f3f3f3}@media print{button{display:none}}
   </style></head><body><h1>RAIHAN ALYA TOUR</h1><h2>Melayani dengan Sepenuh Hati</h2><p>Rekap Uang Masuk${start||end?' | '+(start?formatDate(start):'Awal')+' s/d '+(end?formatDate(end):'Sekarang'):''}</p><div class="summary">Total Uang Masuk: ${money(total)} &nbsp; | &nbsp; Jumlah Transaksi: ${rows.length}</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Invoice</th><th>Jamaah</th><th>Nominal</th><th>Metode</th><th>Bank</th><th>Keterangan</th></tr></thead><tbody>${body||'<tr><td colspan="8">Tidak ada transaksi.</td></tr>'}</tbody></table>\x3Cscript>window.onload=()=>window.print()<\/script><script>
 
-<script id="recommendation-letter-feature">
+</body></html>`);
+  w.document.close();
+}
+
 (function(){
  const selected=new Set();
  const STORE='raihan_recommendation_birth_v1';
@@ -2879,11 +2882,7 @@ function printUangMasuk(){
  const oldShow=window.show;
  if(typeof oldShow==='function'){window.show=function(id,btn){const r=oldShow.apply(this,arguments);if(id==='dokumen'){renderRecommendationPicker();renderRecommendationBirthEditors()}return r}}
 })();
-</script>
 
-</body></html>`);
-  w.document.close();
-}
 const ROOMLIST_STORAGE_KEY='raihan_room_list_v1';
 function loadRoomListStore(){try{const x=JSON.parse(localStorage.getItem(ROOMLIST_STORAGE_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
 function saveRoomListStore(rows){localStorage.setItem(ROOMLIST_STORAGE_KEY,JSON.stringify(rows||[]))}
