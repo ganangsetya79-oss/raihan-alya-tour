@@ -1293,7 +1293,8 @@ img,svg,video,canvas{max-width:100%}
 
 
 <!-- RAIHAN_JAMAAH_GROUP_AND_CREATED_SORT_V1 -->
-<style id="raihanJamaahGroupSortFilters">@media(max-width:700px){.jamaah-list-filters .search,.jamaah-list-filters .jamaah-departure-filter{flex:1 1 100%;min-width:0!important;width:100%!important;max-width:100%!important}}</style>
+<style id="raihanJamaahGroupSortFilters">@media(max-width:700px){.jamaah-list-filters .search,.jamaah-list-filters .jamaah-departure-filter{flex:1 1 100%;min-width:0!important;width:100%!important;max-width:100%!important}}.rec-immigration-options{max-height:230px;overflow:auto;border:1px solid #d8e1dc;border-radius:8px;margin-top:7px;background:#fff}.rec-immigration-option{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid #edf1ee;cursor:pointer;font-size:14px;line-height:1.45}.rec-immigration-option:last-child{border-bottom:0}.rec-immigration-option:hover{background:#f5faf7}.rec-immigration-option input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#19745c}.rec-immigration-option span{flex:1}
+</style>
 
 
 <style id="recommendation-letter-style">
@@ -1752,7 +1753,7 @@ img,svg,video,canvas{max-width:100%}
       </div>
       <div class="recommendation-field"><label for="recNumber">Nomor Surat</label><input id="recNumber" value="___/SR-RA/XI/2026"></div>
       <div class="recommendation-field"><label for="recDate">Tanggal Surat</label><input id="recDate" type="date"></div>
-      <div class="recommendation-field"><label for="recImmigration">Kantor Imigrasi Tujuan</label><input id="recImmigration" list="recImmigrationOptions" placeholder="Ketik nama kota atau kantor imigrasi..." autocomplete="off"><datalist id="recImmigrationOptions"></datalist><div class="muted">Ketik untuk mencari kantor imigrasi di seluruh Indonesia. Nama juga bisa diketik manual jika belum ada dalam daftar.</div></div>
+      <div class="recommendation-field"><label for="recImmigration">Kantor Imigrasi Tujuan</label><input id="recImmigration" placeholder="Ketik untuk mencari kantor imigrasi..." autocomplete="off" oninput="renderImmigrationOptions()" onfocus="renderImmigrationOptions()"><div id="recImmigrationOptions" class="rec-immigration-options" role="radiogroup" aria-label="Pilihan kantor imigrasi"></div><div class="muted">Pilih salah satu kantor dari daftar. Ketik nama kota atau kantor untuk menyaring pilihan.</div></div>
       <div class="recommendation-field"><label for="recCity">Kota pada tanggal surat</label><input id="recCity" value="Palangka Raya"></div>
       <div class="recommendation-field"><label for="recYear">Tahun pelaksanaan</label><input id="recYear" value="1448/2027 M"></div>
       <div class="recommendation-field"><label for="recDepartText">Teks tanggal berangkat</label><input id="recDepartText" placeholder="AWAL MUSIM HAJI 2027 / tanggal"></div>
@@ -2839,8 +2840,13 @@ function printUangMasuk(){
  const MANUAL_STORE='raihan_recommendation_manual_people_v1';
  const $=id=>document.getElementById(id);
  const immigrationOptions=[
- 'Kantor Imigrasi Kelas II Non TPI Aceh Barat',
- 'Kantor Imigrasi Kelas II Non TPI Aceh Tengah',
+ 'Kepala Kantor Imigrasi Kelas I Non TPI Palangka Raya',
+ 'Kepala Kantor Imigrasi Kelas III TPI Kotawaringin Barat',
+ 'Kepala Kantor Imigrasi Kelas I TPI Banjarmasin',
+ 'Kepala Kantor Imigrasi Kelas I TPI Balikpapan',
+ 'Kepala Kantor Imigrasi Kelas I TPI Samarinda',
+ 'Kantor Imigrasi Kelas II TPI Kotawaringin Timur',
+ 'Kantor Imigrasi Kelas I TPI Tanjung Perak',
  'Kantor Imigrasi Kelas I Khusus TPI Kualanamu',
  'Kantor Imigrasi Kelas I Non TPI Medan',
  'Kantor Imigrasi Kelas II Non TPI Simalungun',
@@ -2859,8 +2865,6 @@ function printUangMasuk(){
  'Kantor Imigrasi Kelas II Non TPI Lampung Utara',
  'Kantor Imigrasi Kelas I Khusus TPI Juanda',
  'Kantor Imigrasi Kelas III TPI Kapuas Hulu',
- 'Kantor Imigrasi Kelas I Non TPI Palangka Raya',
- 'Kantor Imigrasi Kelas II TPI Kotawaringin Timur',
  'Kantor Imigrasi Kelas I TPI Banjarbaru',
  'Kantor Imigrasi Kelas II TPI Tanah Bumbu',
  'Kantor Imigrasi Kelas III TPI Berau',
@@ -2870,10 +2874,15 @@ function printUangMasuk(){
  'Kantor Imigrasi Kelas II TPI Belu',
  'Kantor Imigrasi Kelas II TPI Manggarai Barat',
  'Kantor Imigrasi Kelas II TPI Kepulauan Sangihe',
- 'Kantor Imigrasi Kelas II TPI Halmahera Utara',
- 'Kantor Imigrasi Kelas I TPI Tanjung Perak'
- ].sort((a,b)=>a.localeCompare(b,'id'));
- function renderImmigrationOptions(){const list=$('recImmigrationOptions');if(list)list.innerHTML=immigrationOptions.map(n=>'<option value="'+escHtml(n)+'"></option>').join('')}
+ 'Kantor Imigrasi Kelas II TPI Halmahera Utara'
+ ];
+ function renderImmigrationOptions(){
+   const list=$('recImmigrationOptions');if(!list)return;
+   const q=String($('recImmigration')?.value||'').trim().toLowerCase();
+   const filtered=immigrationOptions.filter(n=>n.toLowerCase().includes(q));
+   list.innerHTML=filtered.length?filtered.map((n,i)=>'<label class="rec-immigration-option"><input type="radio" name="recImmigrationChoice" value="'+escHtml(n)+'" '+(String($('recImmigration')?.value||'')===n?'checked':'')+' onchange="selectRecommendationImmigration(this.value)"><span>'+escHtml(n)+'</span></label>').join(''):'<div class="muted" style="padding:10px">Tidak ada pilihan yang cocok.</div>';
+ }
+ window.selectRecommendationImmigration=function(value){const input=$('recImmigration');if(input)input.value=value;renderImmigrationOptions()};
  const manualPeople=()=>{try{const v=JSON.parse(localStorage.getItem(MANUAL_STORE)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
  const saveManualPeople=rows=>{try{localStorage.setItem(MANUAL_STORE,JSON.stringify(rows))}catch(e){alert('Data tambahan tidak dapat disimpan di browser ini.')}};
  const allRecommendationPeople=()=>[...(typeof data!=='undefined'?data:[]),...manualPeople()];
