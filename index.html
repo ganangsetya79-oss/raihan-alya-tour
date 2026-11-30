@@ -1738,7 +1738,18 @@ img,svg,video,canvas{max-width:100%}
     <div class="panel-head"><div><h2>Surat Rekomendasi Paspor Haji/Umroh</h2><div class="muted">Buat surat perorangan atau beberapa jamaah dengan format surat PT. Raihan Alya Tour.</div></div><span class="badge paid">PDF / A4</span></div>
     <div class="recommendation-grid">
       <div class="recommendation-field recommendation-wide"><label for="recJamaahSearch">Cari dan pilih jamaah</label><input id="recJamaahSearch" type="search" placeholder="Cari nama / NIK / nomor HP..." oninput="renderRecommendationPicker()"></div>
-      <div class="recommendation-field recommendation-wide"><div id="recJamaahPicker" class="recommendation-picker"></div><div class="muted" id="recSelectedCount">0 jamaah dipilih</div></div>
+      <div class="recommendation-field recommendation-wide"><div id="recJamaahPicker" class="recommendation-picker"></div><div class="muted" id="recSelectedCount">0 nama dipilih</div></div>
+      <div class="recommendation-field recommendation-wide" style="border:1px solid #dce8e2;border-radius:10px;padding:12px;background:#f8fbf9">
+        <label>Tambah nama manual (tidak harus terdaftar sebagai jamaah)</label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px">
+          <input id="recManualName" placeholder="Nama lengkap sesuai paspor">
+          <input id="recManualAddress" placeholder="Alamat lengkap">
+          <input id="recManualBirthPlace" placeholder="Tempat lahir">
+          <input id="recManualBirthDate" placeholder="Tanggal lahir (DD/MM/YYYY)">
+        </div>
+        <button type="button" class="btn secondary" style="margin-top:9px" onclick="addManualRecommendationPerson()">+ Tambah nama ke surat</button>
+        <div class="muted" style="margin-top:6px">Nama tambahan disimpan di browser admin ini dan hanya digunakan untuk surat rekomendasi.</div>
+      </div>
       <div class="recommendation-field"><label for="recNumber">Nomor Surat</label><input id="recNumber" value="___/SR-RA/XI/2026"></div>
       <div class="recommendation-field"><label for="recDate">Tanggal Surat</label><input id="recDate" type="date"></div>
       <div class="recommendation-field"><label for="recImmigration">Kantor Imigrasi Tujuan</label><input id="recImmigration" placeholder="Kantor Imigrasi Kelas I ..."></div>
@@ -2825,7 +2836,11 @@ function printUangMasuk(){
 (function(){
  const selected=new Set();
  const STORE='raihan_recommendation_birth_v1';
+ const MANUAL_STORE='raihan_recommendation_manual_people_v1';
  const $=id=>document.getElementById(id);
+ const manualPeople=()=>{try{const v=JSON.parse(localStorage.getItem(MANUAL_STORE)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+ const saveManualPeople=rows=>{try{localStorage.setItem(MANUAL_STORE,JSON.stringify(rows))}catch(e){alert('Data tambahan tidak dapat disimpan di browser ini.')}};
+ const allRecommendationPeople=()=>[...(typeof data!=='undefined'?data:[]),...manualPeople()];
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const birthStore=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}};
  const saveBirthStore=o=>{try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}};
@@ -2835,14 +2850,30 @@ function printUangMasuk(){
  window.renderRecommendationPicker=function(){
    const box=$('recJamaahPicker');if(!box)return;
    const q=String($('recJamaahSearch')?.value||'').trim().toLowerCase();
-   const rows=(typeof data!=='undefined'?data:[]).filter(j=>[j.nama,j.nik,j.hp,j.paket].some(v=>String(v||'').toLowerCase().includes(q)));
-   box.innerHTML=rows.map(j=>`<label class="recommendation-option"><input type="checkbox" value="${escHtml(j.id)}" ${selected.has(String(j.id))?'checked':''} onchange="toggleRecommendationJamaah(this.value,this.checked)"><span><b>${escHtml(j.nama||'-')}</b><small style="display:block;color:#78857f">${escHtml(j.nik||'NIK belum diisi')} · ${escHtml(j.paket||'Paket belum diisi')}</small></span></label>`).join('')||'<div class="muted">Jamaah tidak ditemukan.</div>';
-   const count=$('recSelectedCount');if(count)count.textContent=selected.size+' jamaah dipilih';
+   const rows=allRecommendationPeople().filter(j=>[j.nama,j.nik,j.hp,j.paket,j.alamat].some(v=>String(v||'').toLowerCase().includes(q)));
+   box.innerHTML=rows.map(j=>{const manual=String(j.id).startsWith('manual-rec-');return `<label class="recommendation-option"><input type="checkbox" value="${escHtml(j.id)}" ${selected.has(String(j.id))?'checked':''} onchange="toggleRecommendationJamaah(this.value,this.checked)"><span><b>${escHtml(j.nama||'-')}</b><small style="display:block;color:#78857f">${manual?'Nama tambahan':'Jamaah terdata'} · ${escHtml(j.nik||j.paket||'Data manual')}</small></span></label>`+(manual?`<button type="button" class="btn danger small-btn" style="margin:3px 0 7px 26px" onclick="removeManualRecommendationPerson('${escHtml(j.id)}')">Hapus</button>`:'')}).join('')||'<div class="muted">Nama tidak ditemukan.</div>';
+   const count=$('recSelectedCount');if(count)count.textContent=selected.size+' nama dipilih';
+ };
+ window.addManualRecommendationPerson=function(){
+   const name=$('recManualName')?.value.trim()||'';
+   if(!name){alert('Nama lengkap wajib diisi.');$('recManualName')?.focus();return}
+   const rows=manualPeople(),id='manual-rec-'+Date.now();
+   const person={id,nama:name,alamat:$('recManualAddress')?.value.trim()||''};
+   rows.push(person);saveManualPeople(rows);
+   const all=birthStore();all[id]={birth_place:$('recManualBirthPlace')?.value.trim()||'',birth_date:$('recManualBirthDate')?.value.trim()||'',address:person.alamat};saveBirthStore(all);
+   selected.add(id);
+   ['recManualName','recManualAddress','recManualBirthPlace','recManualBirthDate'].forEach(k=>{if($(k))$(k).value=''});
+   renderRecommendationPicker();renderRecommendationBirthEditors();
+ };
+ window.removeManualRecommendationPerson=function(id){
+   if(!confirm('Hapus nama tambahan ini dari daftar surat?'))return;
+   saveManualPeople(manualPeople().filter(p=>String(p.id)!==String(id)));
+   selected.delete(String(id));renderRecommendationPicker();renderRecommendationBirthEditors();
  };
  window.toggleRecommendationJamaah=function(id,checked){checked?selected.add(String(id)):selected.delete(String(id));renderRecommendationPicker();renderRecommendationBirthEditors()};
  window.renderRecommendationBirthEditors=function(){
    const box=$('recBirthEditors');if(!box)return;
-   const chosen=(typeof data!=='undefined'?data:[]).filter(j=>selected.has(String(j.id)));
+   const chosen=allRecommendationPeople().filter(j=>selected.has(String(j.id)));
    if(!chosen.length){box.innerHTML='<div class="muted">Pilih jamaah terlebih dahulu.</div>';return}
    box.innerHTML=chosen.map(j=>{const b=getBirth(j);return `<div class="recommendation-birth-row" data-rec-id="${escHtml(j.id)}"><strong>${escHtml(j.nama||'-')}</strong><label>Tempat lahir<input data-rec-field="birth_place" value="${escHtml(b.birth_place||'')}" placeholder="Contoh: Blora"></label><label>Tanggal lahir<input data-rec-field="birth_date" value="${escHtml(b.birth_date||'')}" placeholder="DD/MM/YYYY"></label><label style="grid-column:1/-1">Alamat untuk surat<input data-rec-field="address" value="${escHtml(b.address||j.alamat||'')}" placeholder="Alamat lengkap jamaah"></label></div>`}).join('');
    box.querySelectorAll('[data-rec-field]').forEach(el=>el.addEventListener('change',()=>{const row=el.closest('[data-rec-id]'),id=row.dataset.recId,all=birthStore();all[id]={...(all[id]||{}),[el.dataset.recField]:el.value};saveBirthStore(all)}));
