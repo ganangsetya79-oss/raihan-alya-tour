@@ -2490,10 +2490,16 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 async function loadData(){
-  // Data utama wajib dimuat terlebih dahulu agar form pembayaran tetap bisa
-  // menampilkan daftar jamaah walaupun salah satu modul tambahan bermasalah.
-  const j=await sb.from('jamaah').select('*').order('created_at',{ascending:false});
-  const p=await sb.from('payments').select('*').order('payment_date',{ascending:false});
+  // Ambil seluruh modul secara paralel agar waktu tunggu tidak menumpuk.
+  // Kegagalan modul tambahan tidak menghapus data jamaah/pembayaran.
+  const [j,p,ex,d,e,dep]=await Promise.all([
+    sb.from('jamaah').select('*').order('created_at',{ascending:false}),
+    sb.from('payments').select('*').order('payment_date',{ascending:false}),
+    sb.from('expenses').select('*').order('date',{ascending:false}),
+    sb.from('documents').select('*'),
+    sb.from('equipment').select('*'),
+    sb.from('departures').select('*').order('start_date',{ascending:false})
+  ]);
   if(j.error){notice('Gagal membaca tabel jamaah: '+j.error.message,'error');return false}
   if(p.error){notice('Gagal membaca tabel pembayaran: '+p.error.message,'error');return false}
 
@@ -2502,7 +2508,7 @@ async function loadData(){
   documents=[];
   equipment=[];
   departures=[];
-  const ex=await sb.from('expenses').select('*').order('date',{ascending:false});
+
   if(ex.error){
     expenses=loadLocalExpenses();
     if(!window.__expenseSchemaNoticeShown){
@@ -2524,22 +2530,17 @@ async function loadData(){
     try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenses));}catch(e){}
   }
 
-  // Modul tambahan tidak boleh mengosongkan data jamaah/pembayaran.
-  const d=await sb.from('documents').select('*');
   if(d.error){notice('Modul dokumen belum siap: '+d.error.message,'error');}
   else documents=d.data||[];
 
-  const e=await sb.from('equipment').select('*');
   if(e.error){notice('Modul perlengkapan belum siap: '+e.error.message,'error');}
   else equipment=e.data||[];
 
-  const dep=await sb.from('departures').select('*').order('start_date',{ascending:false});
   if(dep.error){notice('Modul keberangkatan belum siap: '+dep.error.message,'error');}
   else departures=dep.data||[];
 
   return true;
 }
-
 let sharedDataSyncTimer=null,sharedDataSyncBusy=false;
 function renderSyncedVisibleSection(){
   const section=[...document.querySelectorAll('main section')].find(el=>!el.classList.contains('hidden'));
