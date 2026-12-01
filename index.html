@@ -2707,7 +2707,7 @@ function show(id,btn){
   document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
   if(btn)btn.classList.add('active');
   if(window.innerWidth<=768)toggleMobileNav(false);
-  renderAll();
+  renderSyncedVisibleSection();
   if(id==='pengeluaran')refreshSharedExpenses({silent:true});
 }
 function openAdminMenu(){document.getElementById('adminMenu').classList.add('show')}
