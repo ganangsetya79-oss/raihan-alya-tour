@@ -1462,6 +1462,29 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:650px){.recommendation-grid{grid-template-columns:1fr}.recommendation-wide{grid-column:1}.recommendation-picker{grid-template-columns:1fr}.recommendation-birth-row{grid-template-columns:1fr}.recommendation-birth-row strong{grid-column:1}.recommendation-actions{flex-wrap:wrap}.recommendation-actions button{flex:1}}
 </style>
 
+<style id="raihan-dashboard-layout-v2">
+/* RAIHAN_DASHBOARD_LAYOUT_V2 — pengelompokan visual, tanpa menghapus fitur */
+#dashboard .dashboard-stat-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:14px 0 18px!important}
+#dashboard .dashboard-extra-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start}
+#dashboard .dashboard-extra-grid>.panel{min-width:0;margin:0 0 14px!important}
+#dashboard .dashboard-checklist-panel,#dashboard .dashboard-activity-panel{margin:0 0 14px!important}
+#dashboard .dashboard-chart-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#dashboard .dashboard-chart-grid>.panel{min-width:0;margin:0 0 14px!important}
+#dashboard .dashboard-chart-wide{grid-column:1/-1}
+#dashboard .panel-head{gap:10px!important;align-items:center}
+#dashboard .table-wrap{max-width:100%}
+@media(max-width:900px){
+ #dashboard .dashboard-stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .dashboard-extra-grid,#dashboard .dashboard-chart-grid{grid-template-columns:1fr!important}
+ #dashboard .dashboard-chart-wide{grid-column:auto}
+}
+@media(max-width:600px){
+ #dashboard .dashboard-stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #dashboard .stat-card{min-width:0}
+ #dashboard .stat-card .num{overflow-wrap:anywhere}
+ #dashboard .dashboard-extra-grid,#dashboard .dashboard-chart-grid{gap:10px!important}
+}
+</style>
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
