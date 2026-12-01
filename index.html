@@ -4033,7 +4033,46 @@ function printPayment(paymentId){
   const total=group?(selectedMembers.length?selectedMembers.reduce((a,m)=>a+totalBillFor(m),0):groupTotalFor(j)):totalBillFor(j);
   const paid=Number(p.amount||0);
   const inv=invoiceNumber(p);
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(inv)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#222}.page{width:180mm;margin:auto;padding:12mm}.head{border-bottom:2px solid #173f35;padding-bottom:8px;margin-bottom:12px}.company{font-size:18px;font-weight:800;color:#173f35}.sub{font-size:11px;color:#666;margin-top:3px}.title{text-align:center;font-weight:800;font-size:16px;margin:14px 0}.meta{font-size:11px;line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ccc;padding:5px}th{background:#f3f6f4;text-align:left}.right{text-align:right}.summary{margin-top:12px;border:1px solid #ddd;padding:9px;font-size:11px}.summary div{display:flex;justify-content:space-between;padding:3px 0}.grand{font-weight:800;border-top:1px solid #173f35;margin-top:4px;padding-top:5px}.sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10px}.space{height:42px}@media print{@page{size:A5;margin:0}.page{width:auto;padding:9mm}}</style></head><body><div class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">BUKTI PEMBAYARAN</div><div class="meta"><b>No. Nota:</b> '+esc(inv)+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'<br><b>'+ (group?'Group':'Jamaah') +':</b> '+esc(label)+'</div>'+ (group?'<table><thead><tr><th>No</th><th>Nama Jamaah</th><th>Paket</th><th class="right">Harga</th></tr></thead><tbody>'+rows+'</tbody></table>':'') +'<div class="summary"><div><span>Total Tagihan</span><b>'+rupiah(total)+'</b></div><div><span>Pembayaran Ini</span><b>'+rupiah(paid)+'</b></div><div><span>Metode</span><b>'+esc(p.method||'-')+'</b></div><div><span>Bank</span><b>'+esc(p.bank||'-')+'</b></div><div><span>Keterangan</span><b>'+esc(displayPaymentNote(p)||'-')+'</b></div><div class="grand"><span>Terima Pembayaran</span><b>'+rupiah(paid)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></div></body></html>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(inv)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#222}.page{width:180mm;margin:auto;padding:12mm}.head{border-bottom:2px solid #173f35;padding-bottom:8px;margin-bottom:12px}.company{font-size:18px;font-weight:800;color:#173f35}.sub{font-size:11px;color:#666;margin-top:3px}.title{text-align:center;font-weight:800;font-size:16px;margin:14px 0}.meta{font-size:11px;line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ccc;padding:5px}th{background:#f3f6f4;text-align:left}.right{text-align:right}.summary{margin-top:12px;border:1px solid #ddd;padding:9px;font-size:11px}.summary div{display:flex;justify-content:space-between;padding:3px 0}.grand{font-weight:800;border-top:1px solid #173f35;margin-top:4px;padding-top:5px}.sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10px}.space{height:42px}@media print{@page{size:A5;margin:0}.page{width:auto;padding:9mm}}
+/* RAIHAN_SIMPLE_DASHBOARD_V1 — penyederhanaan visual tanpa mengubah alur data */
+:root{--ui-bg:#f5f7f6;--ui-card:#fff;--ui-border:#e5ebe8;--ui-text:#202a26;--ui-muted:#68756f;--ui-green:#1d6b57}
+body{background:var(--ui-bg);color:var(--ui-text)}
+.main{padding:22px 26px 34px}
+.main section{max-width:1440px}
+.dashboard-greeting,.dashboard-running,.dashboard-brand{display:none!important}
+.dashboard-top{padding:0 0 16px!important;margin-bottom:16px!important;border-bottom:1px solid var(--ui-border)}
+.dashboard-top h1{font-size:25px!important;margin:0 0 5px!important;font-weight:700}
+.dashboard-live-datetime{font-size:12px!important;color:var(--ui-muted)!important}
+.dashboard-welcome{font-size:13px!important;color:var(--ui-muted)!important;margin-top:5px}
+.dashboard-user-actions{gap:8px!important}
+.dashboard-filter-panel{padding:14px 16px!important;margin-bottom:14px!important;border:1px solid var(--ui-border)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+.dashboard-filter-heading strong{font-size:13px!important}
+.dashboard-filter-heading small{font-size:11px!important;color:var(--ui-muted)!important}
+.dashboard-filter-controls{gap:9px!important}
+.dashboard-filter-field label{font-size:11px!important;color:var(--ui-muted)!important}
+.dashboard-filter-field select{min-height:38px!important;border-radius:8px!important}
+.dashboard-month-settings-wrap{margin:0 0 12px!important}
+.dashboard-month-settings-wrap>.btn{font-size:12px!important;padding:8px 11px!important}
+.cards{gap:12px!important}
+.card,.panel{border:1px solid var(--ui-border)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(24,48,38,.035)!important}
+.stat-card{padding:16px!important;min-height:112px!important}
+.stat-card .label{font-size:12px!important;color:var(--ui-muted)!important}
+.stat-card .num{font-size:23px!important;line-height:1.25!important}
+.stat-link{font-size:11px!important;margin-top:10px!important}
+.panel{padding:17px!important;margin-bottom:14px!important}
+.panel h2,.panel-head h2{font-size:16px!important;margin:0!important}
+.panel-head{margin-bottom:12px!important}
+.btn{border-radius:8px!important;font-weight:600!important;box-shadow:none!important}
+input,select,textarea{border-radius:8px!important}
+.table-wrap{border:1px solid var(--ui-border)!important;border-radius:10px!important;overflow:auto}
+table th{font-size:11px!important;letter-spacing:.02em!important;color:#65736c!important;background:#f7f9f8!important}
+table td{font-size:12px!important}
+.nav button{padding:10px 11px!important;margin:2px 0!important;border-radius:8px!important;font-size:13px!important}
+.logo{padding-bottom:18px!important}
+@media(max-width:900px){.main{padding:18px 16px 28px!important}.stat-card{padding:13px!important}}
+@media(max-width:650px){.main{padding:15px 12px 24px!important}.dashboard-top{gap:10px!important}.dashboard-top h1{font-size:22px!important}.dashboard-user-actions{align-self:flex-end!important}.dashboard-filter-panel{padding:12px!important}.dashboard-filter-controls{display:grid!important;grid-template-columns:1fr 1fr!important}.dashboard-filter-reset{grid-column:1/-1!important}.stat-card{min-height:96px!important}.stat-card .num{font-size:20px!important}.panel{padding:13px!important}}
+
+</style></head><body><div class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">BUKTI PEMBAYARAN</div><div class="meta"><b>No. Nota:</b> '+esc(inv)+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'<br><b>'+ (group?'Group':'Jamaah') +':</b> '+esc(label)+'</div>'+ (group?'<table><thead><tr><th>No</th><th>Nama Jamaah</th><th>Paket</th><th class="right">Harga</th></tr></thead><tbody>'+rows+'</tbody></table>':'') +'<div class="summary"><div><span>Total Tagihan</span><b>'+rupiah(total)+'</b></div><div><span>Pembayaran Ini</span><b>'+rupiah(paid)+'</b></div><div><span>Metode</span><b>'+esc(p.method||'-')+'</b></div><div><span>Bank</span><b>'+esc(p.bank||'-')+'</b></div><div><span>Keterangan</span><b>'+esc(displayPaymentNote(p)||'-')+'</b></div><div class="grand"><span>Terima Pembayaran</span><b>'+rupiah(paid)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></div></body></html>');
   w.document.close();
   w.focus();
   setTimeout(()=>w.print(),250);
