@@ -2574,7 +2574,7 @@ function startSharedExpenseSync(){
     if(currentUser && document.visibilityState==='visible' && !document.getElementById('pengeluaran')?.classList.contains('hidden')){
       refreshSharedExpenses({silent:true});
     }
-  },20000);
+  },60000);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible' && currentUser && !document.getElementById('pengeluaran')?.classList.contains('hidden')){
@@ -2671,7 +2671,7 @@ async function syncSharedData({silent=true}={}){
 function startSharedDataSync(){
   if(sharedDataSyncTimer)clearInterval(sharedDataSyncTimer);
   // Refresh data bersama dari Supabase supaya perubahan akun lain tampil otomatis.
-  sharedDataSyncTimer=setInterval(()=>syncSharedData({silent:true}),25000);
+  sharedDataSyncTimer=setInterval(()=>syncSharedData({silent:true}),60000);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&currentUser)syncSharedData({silent:true});
@@ -3746,7 +3746,7 @@ function startSharedPackageSync(){
   // Sinkronkan katalog paket untuk semua akun, termasuk saat admin/user sedang berada di form input jamaah.
   sharedPackageSyncTimer=setInterval(()=>{
     if(currentUser&&document.visibilityState==='visible')refreshSharedPackages({silent:true});
-  },10000);
+  },60000);
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&currentUser)refreshSharedPackages({silent:true});
@@ -6040,7 +6040,7 @@ function filterRoomMemberChoices(roomId,query=''){
         scheduleIdleRefresh();
         return;
       }
-      window.location.reload();
+      Promise.all([syncSharedData({silent:true}),refreshSharedPackages({silent:true})]).finally(scheduleIdleRefresh);
     },IDLE_REFRESH_MS);
   }
   ['pointerdown','pointermove','keydown','scroll','touchstart','click'].forEach(eventName=>{
