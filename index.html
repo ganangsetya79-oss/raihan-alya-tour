@@ -1485,6 +1485,38 @@ img,svg,video,canvas{max-width:100%}
  #dashboard .dashboard-extra-grid,#dashboard .dashboard-chart-grid{gap:10px!important}
 }
 </style>
+<style id="raihan-stat-text-contrast-v1">
+/* RAIHAN_STAT_TEXT_CONTRAST_V1 */
+body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .label{
+ color:#fff!important;
+ font-size:14px!important;
+ line-height:1.35!important;
+ font-weight:700!important;
+ opacity:1!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.18)!important;
+}
+body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .num{
+ color:#fff!important;
+ font-size:26px!important;
+ line-height:1.2!important;
+ font-weight:800!important;
+ opacity:1!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.16)!important;
+}
+body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-icon{
+ color:rgba(255,255,255,.82)!important;
+ opacity:.8!important;
+}
+body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
+ color:#fff!important;
+ font-size:11px!important;
+ font-weight:700!important;
+}
+@media(max-width:650px){
+ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .label{font-size:13px!important}
+ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .num{font-size:22px!important}
+}
+</style>
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
