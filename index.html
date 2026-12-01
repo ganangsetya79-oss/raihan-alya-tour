@@ -426,7 +426,7 @@ tbody tr:hover{background:#f5faf7}
 .dashboard-running{border-color:rgba(83,151,105,.23)!important;background:rgba(239,248,241,.88)!important}
 .dashboard-running-item strong{color:#1d7045}.dashboard-running-dot{background:#c69a43}
 .dashboard-user{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(8px)}.dashboard-top .header-action{background:rgba(255,255,255,.84)}
-.dashboard-plane{position:absolute;z-index:5;left:var(--plane-x,50%);top:var(--plane-y,50%);width:48px;height:48px;display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(var(--plane-angle,0deg)) scale(.7);transition:left .16s ease-out,top .16s ease-out,transform .18s ease-out,opacity .2s ease;filter:drop-shadow(0 3px 5px rgba(20,90,65,.28));will-change:left,top,transform}.dashboard-plane.is-visible{opacity:1;transform:translate(-50%,-50%) rotate(var(--plane-angle,0deg)) scale(1)}.dashboard-plane svg{width:42px;height:42px;overflow:visible}.dashboard-plane .plane-body{fill:#fff;stroke:#08785c;stroke-width:1.8;stroke-linejoin:round}.dashboard-plane .plane-detail{fill:#d9a63d;stroke:#9b6b18;stroke-width:.65}.dashboard-plane::after{content:"";position:absolute;z-index:-1;width:54px;height:7px;right:29px;top:50%;border-radius:100%;background:linear-gradient(90deg,rgba(20,151,110,0),rgba(20,151,110,.55),rgba(221,174,73,.35));filter:blur(3px);transform:translateY(-50%);opacity:.8}
+.dashboard-plane{position:absolute;z-index:5;left:0;top:0;width:48px;height:48px;display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate3d(-50%,-50%,0) rotate(var(--plane-angle,0deg)) scale(.7);filter:drop-shadow(0 3px 5px rgba(20,90,65,.28));will-change:transform;contain:layout style}.dashboard-plane.is-visible{opacity:1}.dashboard-plane svg{width:42px;height:42px;overflow:visible}.dashboard-plane .plane-body{fill:#fff;stroke:#08785c;stroke-width:1.8;stroke-linejoin:round}.dashboard-plane .plane-detail{fill:#d9a63d;stroke:#9b6b18;stroke-width:.65}.dashboard-plane::after{content:"";position:absolute;z-index:-1;width:54px;height:7px;right:29px;top:50%;border-radius:100%;background:linear-gradient(90deg,rgba(20,151,110,0),rgba(20,151,110,.55),rgba(221,174,73,.35));filter:blur(3px);transform:translateY(-50%);opacity:.8}.dashboard-plane-smoke{position:absolute;z-index:4;left:var(--puff-x);top:var(--puff-y);width:var(--puff-size);height:var(--puff-size);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 42% 42%,rgba(255,255,255,.92),rgba(226,248,232,.78) 28%,rgba(110,187,139,.52) 56%,rgba(46,137,94,0) 78%);filter:blur(4px);opacity:0;transform:translate(-50%,-50%) scale(.45);animation:planePuff 1.05s ease-out forwards;will-change:transform,opacity}.dashboard-plane-smoke::after{content:"";position:absolute;inset:18% -25%;border-radius:50%;background:radial-gradient(ellipse,rgba(247,255,247,.65),rgba(133,195,151,.3) 50%,transparent 75%);filter:blur(5px)}@keyframes planePuff{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}18%{opacity:.72}100%{opacity:0;transform:translate(calc(-50% - var(--puff-drift)),calc(-50% + 9px)) scale(1.8)}}.dashboard-plane.is-visible{opacity:1;transform:translate(-50%,-50%) rotate(var(--plane-angle,0deg)) scale(1)}.dashboard-plane svg{width:42px;height:42px;overflow:visible}.dashboard-plane .plane-body{fill:#fff;stroke:#08785c;stroke-width:1.8;stroke-linejoin:round}.dashboard-plane .plane-detail{fill:#d9a63d;stroke:#9b6b18;stroke-width:.65}.dashboard-plane::after{content:"";position:absolute;z-index:-1;width:54px;height:7px;right:29px;top:50%;border-radius:100%;background:linear-gradient(90deg,rgba(20,151,110,0),rgba(20,151,110,.55),rgba(221,174,73,.35));filter:blur(3px);transform:translateY(-50%);opacity:.8}
 @media(max-width:650px){.dashboard-top{padding:15px 13px 15px!important;border-radius:15px}.dashboard-greeting{line-height:1.55}}
 @media(prefers-reduced-motion:reduce){.dashboard-plane{transition:none!important}}
 /* ===== END VISUAL REFRESH ===== */
@@ -6121,7 +6121,7 @@ function filterRoomMemberChoices(roomId,query=''){
 }
   
 
-// Pesawat kecil mengikuti gerakan kursor di header dashboard.
+// Pesawat mengikuti kursor dengan gerakan halus dan jejak asap lembut.
 (function setupDashboardPlane(){
  const header=document.querySelector('.dashboard-top');
  if(!header||header.dataset.planeReady==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -6130,22 +6130,41 @@ function filterRoomMemberChoices(roomId,query=''){
  plane.className='dashboard-plane';plane.setAttribute('aria-hidden','true');
  plane.innerHTML='<svg viewBox="0 0 48 48" role="presentation"><path class="plane-body" d="M23.8 3.8c1.3 0 2.3 1.1 2.3 2.5v12.1l15.1 9.2c.9.6 1.4 1.6 1.2 2.5-.2.8-1 1.2-1.9 1l-14.4-4.4v9.1l5.2 3.5c.6.4.9 1.1.7 1.8l-.2.8-7.9-2.6-7.9 2.6-.2-.8c-.2-.7.1-1.4.7-1.8l5.2-3.5v-9.1L7.3 31.1c-.9.2-1.7-.2-1.9-1-.2-.9.3-1.9 1.2-2.5l15.1-9.2V6.3c0-1.4.9-2.5 2.1-2.5Z"/><path class="plane-detail" d="M21.8 20.3h4.4v6.1l-2.2-.7-2.2.7z"/></svg>';
  header.appendChild(plane);
- let lastX=0,lastY=0,hasMoved=false,lastUpdate=0;
+ let targetX=0,targetY=0,currentX=0,currentY=0,lastX=0,lastY=0,angle=0,lastPuff=0,raf=0,visible=false;
+ function animate(){
+  raf=0;
+  currentX+=(targetX-currentX)*.19;
+  currentY+=(targetY-currentY)*.19;
+  plane.style.transform='translate3d('+currentX+'px,'+currentY+'px,0) translate(-50%,-50%) rotate('+angle+'deg)';
+  if(Math.abs(targetX-currentX)>.25||Math.abs(targetY-currentY)>.25)raf=requestAnimationFrame(animate);
+ }
+ function makePuff(x,y,dx,dy){
+  const puff=document.createElement('span');puff.className='dashboard-plane-smoke';puff.setAttribute('aria-hidden','true');
+  puff.style.setProperty('--puff-x',x+'px');puff.style.setProperty('--puff-y',y+'px');
+  puff.style.setProperty('--puff-size',(15+Math.random()*13)+'px');
+  puff.style.setProperty('--puff-drift',((Math.random()-.5)*16)+'px');
+  header.appendChild(puff);
+  puff.addEventListener('animationend',()=>puff.remove(),{once:true});
+ }
  header.addEventListener('pointermove',event=>{
   if(event.pointerType==='touch')return;
-  const now=performance.now();if(now-lastUpdate<16)return;lastUpdate=now;
   const rect=header.getBoundingClientRect();
-  const x=Math.max(24,Math.min(rect.width-24,event.clientX-rect.left));
-  const y=Math.max(24,Math.min(rect.height-24,event.clientY-rect.top));
-  let angle=0;
-  if(hasMoved){const dx=x-lastX,dy=y-lastY;if(Math.hypot(dx,dy)>2)angle=Math.atan2(dy,dx)*180/Math.PI+90;}
-  lastX=x;lastY=y;hasMoved=true;
-  plane.style.setProperty('--plane-x',x+'px');
-  plane.style.setProperty('--plane-y',y+'px');
-  plane.style.setProperty('--plane-angle',angle+'deg');
-  plane.classList.add('is-visible');
+  targetX=Math.max(25,Math.min(rect.width-25,event.clientX-rect.left));
+  targetY=Math.max(25,Math.min(rect.height-25,event.clientY-rect.top));
+  const dx=targetX-lastX,dy=targetY-lastY,dist=Math.hypot(dx,dy);
+  if(dist>1.5){angle=Math.atan2(dy,dx)*180/Math.PI+90;lastX=targetX;lastY=targetY}
+  if(!visible){currentX=targetX;currentY=targetY;visible=true;plane.classList.add('is-visible')}
+  if(!raf)raf=requestAnimationFrame(animate);
+  const now=performance.now();
+  if(dist>2&&now-lastPuff>95){
+   const len=Math.max(dist,1),backX=targetX-(dx/len)*19,backY=targetY-(dy/len)*19;
+   makePuff(backX,backY,dx,dy);lastPuff=now;
+  }
  });
- header.addEventListener('pointerleave',()=>plane.classList.remove('is-visible'));
+ header.addEventListener('pointerleave',()=>{
+  visible=false;plane.classList.remove('is-visible');
+  if(raf){cancelAnimationFrame(raf);raf=0}
+ });
 })();
 
 // Muat ulang dashboard setelah 5 menit tanpa aktivitas pengguna.
