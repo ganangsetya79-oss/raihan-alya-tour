@@ -3705,7 +3705,7 @@ function syncPackagePrice(selectId,priceId){const s=document.getElementById(sele
 function syncPackageMemberPrice(s){const item=packageByName(s.value),card=s.closest('.jamaah-member-card'),p=card?.querySelector('[data-field="harga"]');if(!p)return;p.value=(item&&item.price!=='')?(Number(item.price)||0):''}
 function renderPackages(){
   const body=document.getElementById('packageBody');
-  if(body){const packages=getPackages();document.getElementById('packageCount').textContent=packages.length+' paket';body.innerHTML=packages.map(p=>'<tr><td><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.notes||'')+'</div></td><td>'+rupiah(p.price||0)+'</td><td>'+esc(p.hotel||'-')+'</td><td>'+esc(p.duration||'-')+'</td><td>'+esc(p.departure||'-')+'</td><td>'+esc(p.returnDate||'-')+'</td><td><div class="package-actions"><button type="button" class="btn" onclick="editPackage(\\''+esc(p.id)+'\\')">Edit</button><button type="button" class="btn danger" onclick="deletePackage(\\''+esc(p.id)+'\\')">Hapus</button></div></td></tr>').join('')}
+  if(body){const packages=getPackages();document.getElementById('packageCount').textContent=packages.length+' paket';body.innerHTML=packages.map(p=>'<tr><td><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.notes||'')+'</div></td><td>'+rupiah(p.price||0)+'</td><td>'+esc(p.hotel||'-')+'</td><td>'+esc(p.duration||'-')+'</td><td>'+esc(p.departure||'-')+'</td><td>'+esc(p.returnDate||'-')+'</td><td><div class="package-actions"><button type="button" class="btn" onclick="editPackage(\''+esc(p.id)+'\\')">Edit</button><button type="button" class="btn danger" onclick="deletePackage(\''+esc(p.id)+'\\')">Hapus</button></div></td></tr>').join('')}
   renderPackageAssignments();
 }
 function renderPackageAssignments(){
