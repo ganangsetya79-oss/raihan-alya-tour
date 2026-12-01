@@ -426,12 +426,9 @@ tbody tr:hover{background:#f5faf7}
 .dashboard-running{border-color:rgba(83,151,105,.23)!important;background:rgba(239,248,241,.88)!important}
 .dashboard-running-item strong{color:#1d7045}.dashboard-running-dot{background:#c69a43}
 .dashboard-user{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(8px)}.dashboard-top .header-action{background:rgba(255,255,255,.84)}
-.dashboard-smoke{position:absolute;z-index:4;left:var(--smoke-x);top:var(--smoke-y);width:var(--smoke-size);height:var(--smoke-size);border-radius:48% 52% 58% 42%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg);filter:blur(5px);background:radial-gradient(ellipse at 42% 45%,rgba(255,255,255,.92) 0%,rgba(216,246,222,.82) 18%,rgba(139,204,157,.62) 39%,rgba(76,151,101,.36) 61%,rgba(65,125,85,0) 78%);box-shadow:0 0 18px rgba(79,157,102,.28);animation:ratSmokeDrift var(--smoke-duration) ease-out forwards}
-.dashboard-smoke::before,.dashboard-smoke::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(235,255,239,.68),rgba(119,190,139,.35) 48%,transparent 75%);filter:blur(7px)}
-.dashboard-smoke::before{width:75%;height:90%;left:-24%;top:-18%}.dashboard-smoke::after{width:80%;height:70%;right:-22%;bottom:-18%}
-@keyframes ratSmokeDrift{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}12%{opacity:.92}38%{opacity:.78;transform:translate(calc(-50% + var(--smoke-drift)),calc(-50% - 9px)) scale(1.25) rotate(28deg)}70%{opacity:.42;transform:translate(calc(-50% + var(--smoke-drift)),calc(-50% - 22px)) scale(1.9) rotate(58deg)}100%{opacity:0;transform:translate(calc(-50% + var(--smoke-drift)),calc(-50% - 36px)) scale(2.5) rotate(85deg)}}
+.dashboard-plane{position:absolute;z-index:5;left:var(--plane-x,50%);top:var(--plane-y,50%);width:48px;height:48px;display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(var(--plane-angle,0deg)) scale(.7);transition:left .16s ease-out,top .16s ease-out,transform .18s ease-out,opacity .2s ease;filter:drop-shadow(0 3px 5px rgba(20,90,65,.28));will-change:left,top,transform}.dashboard-plane.is-visible{opacity:1;transform:translate(-50%,-50%) rotate(var(--plane-angle,0deg)) scale(1)}.dashboard-plane svg{width:42px;height:42px;overflow:visible}.dashboard-plane .plane-body{fill:#fff;stroke:#08785c;stroke-width:1.8;stroke-linejoin:round}.dashboard-plane .plane-detail{fill:#d9a63d;stroke:#9b6b18;stroke-width:.65}.dashboard-plane::after{content:"";position:absolute;z-index:-1;width:54px;height:7px;right:29px;top:50%;border-radius:100%;background:linear-gradient(90deg,rgba(20,151,110,0),rgba(20,151,110,.55),rgba(221,174,73,.35));filter:blur(3px);transform:translateY(-50%);opacity:.8}
 @media(max-width:650px){.dashboard-top{padding:15px 13px 15px!important;border-radius:15px}.dashboard-greeting{line-height:1.55}}
-@media(prefers-reduced-motion:reduce){.dashboard-smoke{display:none}}
+@media(prefers-reduced-motion:reduce){.dashboard-plane{transition:none!important}}
 /* ===== END VISUAL REFRESH ===== */
 /* RAIHAN_SIMPLE_DASHBOARD_V1 — penyederhanaan visual tanpa mengubah alur data */
 :root{--ui-bg:#f5f7f6;--ui-card:#fff;--ui-border:#e5ebe8;--ui-text:#202a26;--ui-muted:#68756f;--ui-green:#1d6b57}
@@ -6124,23 +6121,31 @@ function filterRoomMemberChoices(roomId,query=''){
 }
   
 
-// Asap cahaya hijau lembut mengikuti gerakan kursor.
-(function setupDashboardSmoke(){
+// Pesawat kecil mengikuti gerakan kursor di header dashboard.
+(function setupDashboardPlane(){
  const header=document.querySelector('.dashboard-top');
- if(!header||header.dataset.smokeReady==='1')return;
- header.dataset.smokeReady='1';
- let lastAt=0,lastX=0,lastY=0;
+ if(!header||header.dataset.planeReady==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ header.dataset.planeReady='1';
+ const plane=document.createElement('span');
+ plane.className='dashboard-plane';plane.setAttribute('aria-hidden','true');
+ plane.innerHTML='<svg viewBox="0 0 48 48" role="presentation"><path class="plane-body" d="M23.8 3.8c1.3 0 2.3 1.1 2.3 2.5v12.1l15.1 9.2c.9.6 1.4 1.6 1.2 2.5-.2.8-1 1.2-1.9 1l-14.4-4.4v9.1l5.2 3.5c.6.4.9 1.1.7 1.8l-.2.8-7.9-2.6-7.9 2.6-.2-.8c-.2-.7.1-1.4.7-1.8l5.2-3.5v-9.1L7.3 31.1c-.9.2-1.7-.2-1.9-1-.2-.9.3-1.9 1.2-2.5l15.1-9.2V6.3c0-1.4.9-2.5 2.1-2.5Z"/><path class="plane-detail" d="M21.8 20.3h4.4v6.1l-2.2-.7-2.2.7z"/></svg>';
+ header.appendChild(plane);
+ let lastX=0,lastY=0,hasMoved=false,lastUpdate=0;
  header.addEventListener('pointermove',event=>{
-  const now=Date.now();if(now-lastAt<22)return;
-  const rect=header.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
-  const distance=Math.hypot(x-lastX,y-lastY);lastAt=now;lastX=x;lastY=y;
-  const puff=document.createElement('span');puff.className='dashboard-smoke';puff.setAttribute('aria-hidden','true');
-  puff.style.setProperty('--smoke-x',x+'px');puff.style.setProperty('--smoke-y',y+'px');
-  puff.style.setProperty('--smoke-size',(34+Math.random()*34)+'px');
-  puff.style.setProperty('--smoke-duration',(1200+Math.min(distance*7,700))+'ms');
-  puff.style.setProperty('--smoke-drift',((Math.random()-.5)*48)+'px');
-  header.appendChild(puff);puff.addEventListener('animationend',()=>puff.remove(),{once:true});
+  if(event.pointerType==='touch')return;
+  const now=performance.now();if(now-lastUpdate<16)return;lastUpdate=now;
+  const rect=header.getBoundingClientRect();
+  const x=Math.max(24,Math.min(rect.width-24,event.clientX-rect.left));
+  const y=Math.max(24,Math.min(rect.height-24,event.clientY-rect.top));
+  let angle=0;
+  if(hasMoved){const dx=x-lastX,dy=y-lastY;if(Math.hypot(dx,dy)>2)angle=Math.atan2(dy,dx)*180/Math.PI+90;}
+  lastX=x;lastY=y;hasMoved=true;
+  plane.style.setProperty('--plane-x',x+'px');
+  plane.style.setProperty('--plane-y',y+'px');
+  plane.style.setProperty('--plane-angle',angle+'deg');
+  plane.classList.add('is-visible');
  });
+ header.addEventListener('pointerleave',()=>plane.classList.remove('is-visible'));
 })();
 
 // Muat ulang dashboard setelah 5 menit tanpa aktivitas pengguna.
