@@ -4560,7 +4560,7 @@ function renderGroupIndividualSearch(){
   const already=new Set([...(document.querySelectorAll('#jamaahMembers .jamaah-member-card'))].map(c=>String(c.dataset.jamaahId||'')).filter(Boolean));
   if(q.length<2){box.innerHTML='<div class="muted">Ketik minimal 2 huruf untuk mencari.</div>';return}
   const rows=(data||[]).filter(j=>!isGroupJamaah(j)&&String(j.kategori||'individu').toLowerCase()!=='grup'&&!already.has(String(j.id))&&(!dep||String(j.departure_id||'')===dep)&&String(j.nama||'').toLocaleLowerCase('id').includes(q)).sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'})).slice(0,12);
-  box.innerHTML=rows.length?rows.map(j=>'<button type="button" class="btn secondary" style="text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center" onclick="importIndividualToGroup(\''+String(j.id).replace(/'/g,'\\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'<small style="display:block;font-weight:400;margin-top:3px">'+esc(j.paket||'Paket belum diisi')+'</small></span><strong>+ Tambah</strong></button>').join(''):'<div class="muted">Nama tidak ditemukan pada jadwal ini.</div>';
+  box.innerHTML=rows.length?rows.map(j=>'<button type="button" class="btn secondary" style="text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center" onclick="importIndividualToGroup(\''+String(j.id)+'\')"><span>'+esc(j.nama||'-')+'<small style="display:block;font-weight:400;margin-top:3px">'+esc(j.paket||'Paket belum diisi')+'</small></span><strong>+ Tambah</strong></button>').join(''):'<div class="muted">Nama tidak ditemukan pada jadwal ini.</div>';
 }
 function importIndividualToGroup(id){
   const j=(data||[]).find(x=>String(x.id)===String(id));
