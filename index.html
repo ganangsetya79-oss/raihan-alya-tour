@@ -1425,6 +1425,9 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:650px){.recommendation-grid{grid-template-columns:1fr}.recommendation-wide{grid-column:1}.recommendation-picker{grid-template-columns:1fr}.recommendation-birth-row{grid-template-columns:1fr}.recommendation-birth-row strong{grid-column:1}.recommendation-actions{flex-wrap:wrap}.recommendation-actions button{flex:1}}
 </style>
 
+<style id="hotel-management-style">
+.hotel-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.hotel-stat{background:#fff;border:1px solid #e2ebe7;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.hotel-stat span{font-size:12px;color:#718078}.hotel-stat strong{font-size:23px;color:#1f705d}.hotel-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hotel-form label{display:block;font-size:11px;font-weight:700;color:#65736d}.hotel-form input,.hotel-form select,.hotel-form textarea{width:100%;margin-top:5px;padding:10px;border:1px solid #dce5e1;border-radius:8px;font:inherit;font-size:12px;background:#fff}.hotel-form-wide{grid-column:1/-1}.hotel-form-actions{display:flex;justify-content:flex-end;gap:8px}.hotel-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.hotel-toolbar input{flex:1;min-width:220px}.hotel-toolbar input,.hotel-toolbar select{padding:9px 11px;border:1px solid #dce5e1;border-radius:8px;font-size:12px;background:#fff}.hotel-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.hotel-card{border:1px solid #e0e9e5;border-radius:11px;padding:14px;background:#fff}.hotel-card h3{font-size:14px;color:#173f35;margin:0 0 6px}.hotel-card-meta{font-size:11px;color:#718078;line-height:1.7}.hotel-card-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.hotel-empty{padding:24px;text-align:center;color:#7a8580;font-size:12px;background:#f8fbf9;border:1px dashed #dce5e1;border-radius:10px}.hotel-list-count{font-size:11px;color:#1f705d;font-weight:700}@media(max-width:700px){.hotel-form{grid-template-columns:1fr 1fr}}@media(max-width:480px){.hotel-summary{gap:7px}.hotel-stat{padding:10px;display:block}.hotel-stat span{display:block;font-size:10px}.hotel-stat strong{font-size:20px}.hotel-form{grid-template-columns:1fr}.hotel-form-wide{grid-column:auto}.hotel-toolbar input{min-width:100%}}
+</style>
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
@@ -1455,6 +1458,7 @@ img,svg,video,canvas{max-width:100%}
     <button onclick="show('pengeluaran',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M6 6v14h12V6"/><path d="M9 10v6M15 10v6"/><path d="M9 6l1-2h4l1 2"/></svg></span><span class="nav-label">Pengeluaran</span></button>
     <button onclick="show('dokumen',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span><span class="nav-label">Dokumen</span></button>
     <button onclick="show('perlengkapan',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 13H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 13h6"/></svg></span><span class="nav-label">Perlengkapan</span></button>
+    <button onclick="show('kelolahotel',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l7-2 7 2v16M9 8h2m2 0h2M9 12h2m2 0h2M10 21v-4h4v4"/></svg></span><span class="nav-label">Kelola Hotel</span></button>
     <button onclick="show('roomlist',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/><path d="M7 10h10"/></svg></span><span class="nav-label">Room List</span></button>
     <button onclick="show('keberangkatan',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 8-2 3-6 2 .7-1 6 6 3.5c1.1.7.9 2.3-.3 2.7l-7.2-1.1-3.3 4.1-1.8-.6 1.6-4.2-5.1-.8z"/></svg></span><span class="nav-label">Keberangkatan</span></button>
     <button onclick="show('laporan',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg></span><span class="nav-label">Laporan</span></button>
@@ -1948,6 +1952,35 @@ img,svg,video,canvas{max-width:100%}
     <div class="table-wrap"><table><thead><tr><th style="width:38px;text-align:center"><input class="bulk-select-all" id="equipmentSelectAll" type="checkbox" onchange="toggleAllEquipment(this.checked)" title="Pilih semua"></th><th>No</th><th>Nama Jamaah</th><th>Keberangkatan</th><th>Mukena / Ihram</th><th>Batik</th><th>Koper</th><th>Buku Manasik</th><th>Tanggal</th><th>Keterangan</th></tr></thead><tbody id="equipmentBody"></tbody></table></div>
   </div>
 </section>
+<section id="kelolahotel" class="hidden">
+  <div class="top"><div><h1>Kelola Hotel</h1><div class="dashboard-welcome">Database hotel untuk membantu pengisian Room List dan data akomodasi jamaah.</div></div></div>
+  <div class="hotel-summary">
+    <div class="hotel-stat"><span>Total Hotel</span><strong id="hotelCount">0</strong></div>
+    <div class="hotel-stat"><span>Makkah</span><strong id="hotelMakkahCount">0</strong></div>
+    <div class="hotel-stat"><span>Madinah</span><strong id="hotelMadinahCount">0</strong></div>
+  </div>
+  <div class="panel hotel-form-panel">
+    <div class="panel-head"><div><h2 id="hotelFormTitle">Tambah Data Hotel</h2><div class="muted">Simpan data hotel agar tidak perlu mengetik ulang saat membuat Room List.</div></div></div>
+    <form id="hotelForm" class="hotel-form">
+      <input type="hidden" id="hotelEditId">
+      <div><label>Nama Hotel *</label><input id="hotelName" required maxlength="120" placeholder="Contoh: Anjum Hotel"></div>
+      <div><label>Kota *</label><select id="hotelCity" required><option value="Makkah">Makkah</option><option value="Madinah">Madinah</option><option value="Jeddah">Jeddah</option><option value="Lainnya">Lainnya</option></select></div>
+      <div><label>Kategori / Bintang</label><select id="hotelCategory"><option value="">Belum ditentukan</option><option>3 Bintang</option><option>4 Bintang</option><option>5 Bintang</option><option>Apartemen</option><option>Lainnya</option></select></div>
+      <div><label>Nomor Telepon / Kontak</label><input id="hotelPhone" placeholder="+966 ..."></div>
+      <div class="hotel-form-wide"><label>Alamat Hotel</label><input id="hotelAddress" placeholder="Alamat atau lokasi hotel"></div>
+      <div><label>Website / Link Lokasi</label><input id="hotelWebsite" placeholder="https://..."></div>
+      <div><label>Check-in / Check-out</label><input id="hotelCheckTime" placeholder="Contoh: 15.00 / 12.00"></div>
+      <div class="hotel-form-wide"><label>Catatan</label><textarea id="hotelNotes" rows="2" placeholder="Catatan fasilitas, informasi reservasi, dan lainnya"></textarea></div>
+      <div class="hotel-form-actions hotel-form-wide"><button type="button" class="btn secondary" id="hotelCancelEdit" onclick="resetHotelForm()" style="display:none">Batal Edit</button><button type="submit" class="btn" id="hotelSaveBtn">Simpan Hotel</button></div>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h2>Daftar Hotel</h2><div class="muted">Cari, edit, atau hapus data hotel yang tersimpan.</div></div><div class="hotel-list-count" id="hotelListCount">0 hotel</div></div>
+    <div class="hotel-toolbar"><input id="hotelSearch" type="search" placeholder="Cari nama hotel, alamat, atau kontak..." oninput="renderHotelList()"><select id="hotelCityFilter" onchange="renderHotelList()"><option value="">Semua Kota</option><option>Makkah</option><option>Madinah</option><option>Jeddah</option><option>Lainnya</option></select></div>
+    <div id="hotelList" class="hotel-list"></div>
+  </div>
+</section>
+
 <section id="roomlist" class="hidden">
   <div class="top">
     <div><h1>Room List</h1><div class="dashboard-welcome">Kelola pembagian kamar jamaah berdasarkan jadwal keberangkatan.</div></div>
@@ -2608,6 +2641,7 @@ function initSidebar(){
   app.classList.remove('sidebar-collapsed');
 }
 function show(id,btn){
+  if(id==='kelolahotel')renderHotelList();
   if(id==='akses' && currentAccess?.role!=='admin'){notice('Hanya Administrator yang dapat mengelola akses pengguna.','error');return}
   if(id!=='akses' && !canAccess(id)){notice('Anda tidak memiliki akses ke modul ini.','error');return}
   document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
@@ -3067,6 +3101,70 @@ function printUangMasuk(){
  if(typeof oldShow==='function'){window.show=function(id,btn){const r=oldShow.apply(this,arguments);if(id==='dokumen'){renderRecommendationPicker();renderRecommendationBirthEditors()}return r}}
 })();
 
+
+const HOTEL_STORE_KEY='raihan_hotel_master_v1';
+function loadHotelStore(){try{const rows=JSON.parse(localStorage.getItem(HOTEL_STORE_KEY)||'[]');return Array.isArray(rows)?rows:[]}catch(e){return[]}}
+function saveHotelStore(rows){localStorage.setItem(HOTEL_STORE_KEY,JSON.stringify(rows||[]))}
+function resetHotelForm(){
+ const form=document.getElementById('hotelForm');if(form)form.reset();
+ document.getElementById('hotelEditId').value='';
+ document.getElementById('hotelFormTitle').textContent='Tambah Data Hotel';
+ document.getElementById('hotelSaveBtn').textContent='Simpan Hotel';
+ document.getElementById('hotelCancelEdit').style.display='none';
+}
+function renderHotelList(){
+ const rows=loadHotelStore().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id'));
+ const q=String(document.getElementById('hotelSearch')?.value||'').trim().toLowerCase();
+ const city=String(document.getElementById('hotelCityFilter')?.value||'');
+ const filtered=rows.filter(h=>(!city||h.city===city)&&(!q||[h.name,h.city,h.category,h.phone,h.address,h.notes].some(v=>String(v||'').toLowerCase().includes(q))));
+ const count=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=n};
+ count('hotelCount',rows.length);count('hotelMakkahCount',rows.filter(h=>h.city==='Makkah').length);count('hotelMadinahCount',rows.filter(h=>h.city==='Madinah').length);count('hotelListCount',filtered.length+' dari '+rows.length+' hotel');
+ const box=document.getElementById('hotelList');if(!box)return;
+ box.innerHTML=filtered.length?filtered.map(h=>'<article class="hotel-card"><h3>'+esc(h.name)+'</h3><div class="hotel-card-meta"><b>'+esc(h.city||'-')+'</b>'+(h.category?' · '+esc(h.category):'')+'<br>'+(h.address?'Alamat: '+esc(h.address)+'<br>':'')+(h.phone?'Kontak: '+esc(h.phone)+'<br>':'')+(h.checkTime?'Check-in/out: '+esc(h.checkTime)+'<br>':'')+(h.website?'<a href="'+esc(h.website)+'" target="_blank" rel="noopener">Website / Lokasi</a><br>':'')+(h.notes?esc(h.notes):'')+'</div><div class="hotel-card-actions"><button type="button" class="btn secondary small-btn" onclick="editHotel(\\''+esc(h.id)+'\\')">Edit</button><button type="button" class="btn danger small-btn" onclick="deleteHotel(\\''+esc(h.id)+'\\')">Hapus</button></div></article>').join(''):'<div class="hotel-empty">Belum ada data hotel. Tambahkan hotel melalui formulir di atas.</div>';
+}
+function editHotel(id){
+ const h=loadHotelStore().find(x=>String(x.id)===String(id));if(!h)return;
+ document.getElementById('hotelEditId').value=h.id;
+ document.getElementById('hotelName').value=h.name||'';
+ document.getElementById('hotelCity').value=h.city||'Makkah';
+ document.getElementById('hotelCategory').value=h.category||'';
+ document.getElementById('hotelPhone').value=h.phone||'';
+ document.getElementById('hotelAddress').value=h.address||'';
+ document.getElementById('hotelWebsite').value=h.website||'';
+ document.getElementById('hotelCheckTime').value=h.checkTime||'';
+ document.getElementById('hotelNotes').value=h.notes||'';
+ document.getElementById('hotelFormTitle').textContent='Edit Data Hotel';
+ document.getElementById('hotelSaveBtn').textContent='Simpan Perubahan';
+ document.getElementById('hotelCancelEdit').style.display='inline-block';
+ document.getElementById('hotelName').focus();
+ document.getElementById('kelolahotel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteHotel(id){
+ const h=loadHotelStore().find(x=>String(x.id)===String(id));if(!h)return;
+ if(!confirm('Hapus data hotel '+h.name+'? Room List yang sudah dibuat tidak ikut dihapus.'))return;
+ saveHotelStore(loadHotelStore().filter(x=>String(x.id)!==String(id)));
+ renderHotelList();refreshRoomHotelSuggestions();notice('Data hotel berhasil dihapus.','ok');
+}
+document.getElementById('hotelForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=document.getElementById('hotelEditId').value;
+ const name=document.getElementById('hotelName').value.trim();
+ const city=document.getElementById('hotelCity').value;
+ if(!name){notice('Nama hotel wajib diisi.','error');return}
+ const rows=loadHotelStore();
+ const duplicate=rows.find(h=>String(h.id)!==String(id)&&String(h.name||'').trim().toLowerCase()===name.toLowerCase()&&h.city===city);
+ if(duplicate){notice('Hotel dengan nama dan kota tersebut sudah terdaftar.','error');return}
+ const record={id:id||('hotel_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),name,city,category:document.getElementById('hotelCategory').value,phone:document.getElementById('hotelPhone').value.trim(),address:document.getElementById('hotelAddress').value.trim(),website:document.getElementById('hotelWebsite').value.trim(),checkTime:document.getElementById('hotelCheckTime').value.trim(),notes:document.getElementById('hotelNotes').value.trim(),updated_at:new Date().toISOString()};
+ if(id){const i=rows.findIndex(h=>String(h.id)===String(id));if(i>=0)rows[i]={...rows[i],...record};else rows.push(record)}else rows.push(record);
+ saveHotelStore(rows);resetHotelForm();renderHotelList();refreshRoomHotelSuggestions();notice(id?'Data hotel berhasil diperbarui.':'Hotel berhasil ditambahkan.','ok');
+});
+function refreshRoomHotelSuggestions(){
+ let list=document.getElementById('roomHotelSuggestions');
+ if(!list){list=document.createElement('datalist');list.id='roomHotelSuggestions';document.body.appendChild(list)}
+ list.innerHTML=loadHotelStore().map(h=>'<option value="'+esc(h.name)+'">'+esc(h.city)+'</option>').join('');
+ const input=document.getElementById('roomHotel');if(input)input.setAttribute('list','roomHotelSuggestions');
+}
+
 const ROOMLIST_STORAGE_KEY='raihan_room_list_v1';
 function loadRoomListStore(){try{const x=JSON.parse(localStorage.getItem(ROOMLIST_STORAGE_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
 function saveRoomListStore(rows){localStorage.setItem(ROOMLIST_STORAGE_KEY,JSON.stringify(rows||[]))}
@@ -3235,6 +3333,7 @@ function deleteSelectedRooms(){
  notice(ids.length+' kamar berhasil dihapus. Data jamaah tetap tersimpan.','ok');
 }
 function renderRoomList(){
+  refreshRoomHotelSuggestions();
   refreshRoomCityOptions();
   roomListDepartureOptions();
   const departure_id=document.getElementById('roomDepartureFilter')?.value||'';
