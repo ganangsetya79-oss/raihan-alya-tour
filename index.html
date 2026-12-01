@@ -3120,7 +3120,7 @@ function renderHotelList(){
  const count=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=n};
  count('hotelCount',rows.length);count('hotelMakkahCount',rows.filter(h=>h.city==='Makkah').length);count('hotelMadinahCount',rows.filter(h=>h.city==='Madinah').length);count('hotelListCount',filtered.length+' dari '+rows.length+' hotel');
  const box=document.getElementById('hotelList');if(!box)return;
- box.innerHTML=filtered.length?filtered.map(h=>'<article class="hotel-card"><h3>'+esc(h.name)+'</h3><div class="hotel-card-meta"><b>'+esc(h.city||'-')+'</b>'+(h.category?' · '+esc(h.category):'')+'<br>'+(h.address?'Alamat: '+esc(h.address)+'<br>':'')+(h.phone?'Kontak: '+esc(h.phone)+'<br>':'')+(h.checkTime?'Check-in/out: '+esc(h.checkTime)+'<br>':'')+(h.website?'<a href="'+esc(h.website)+'" target="_blank" rel="noopener">Website / Lokasi</a><br>':'')+(h.notes?esc(h.notes):'')+'</div><div class="hotel-card-actions"><button type="button" class="btn secondary small-btn" onclick="editHotel(\\''+esc(h.id)+'\\')">Edit</button><button type="button" class="btn danger small-btn" onclick="deleteHotel(\\''+esc(h.id)+'\\')">Hapus</button></div></article>').join(''):'<div class="hotel-empty">Belum ada data hotel. Tambahkan hotel melalui formulir di atas.</div>';
+ box.innerHTML=filtered.length?filtered.map(h=>'<article class="hotel-card"><h3>'+esc(h.name)+'</h3><div class="hotel-card-meta"><b>'+esc(h.city||'-')+'</b>'+(h.category?' · '+esc(h.category):'')+'<br>'+(h.address?'Alamat: '+esc(h.address)+'<br>':'')+(h.phone?'Kontak: '+esc(h.phone)+'<br>':'')+(h.checkTime?'Check-in/out: '+esc(h.checkTime)+'<br>':'')+(h.website?'<a href="'+esc(h.website)+'" target="_blank" rel="noopener">Website / Lokasi</a><br>':'')+(h.notes?esc(h.notes):'')+'</div><div class="hotel-card-actions"><button type="button" class="btn secondary small-btn" onclick="editHotel(\''+esc(h.id)+'\')">Edit</button><button type="button" class="btn danger small-btn" onclick="deleteHotel(\''+esc(h.id)+'\')">Hapus</button></div></article>').join(''):'<div class="hotel-empty">Belum ada data hotel. Tambahkan hotel melalui formulir di atas.</div>';
 }
 function editHotel(id){
  const h=loadHotelStore().find(x=>String(x.id)===String(id));if(!h)return;
@@ -4659,7 +4659,7 @@ function renderGroupIndividualSearch(){
   const already=new Set([...(document.querySelectorAll('#jamaahMembers .jamaah-member-card'))].map(c=>String(c.dataset.jamaahId||'')).filter(Boolean));
   if(q.length<2){box.innerHTML='<div class="muted">Ketik minimal 2 huruf untuk mencari.</div>';return}
   const rows=(data||[]).filter(j=>!isGroupJamaah(j)&&String(j.kategori||'individu').toLowerCase()!=='grup'&&!already.has(String(j.id))&&(!dep||String(j.departure_id||'')===dep)&&String(j.nama||'').toLocaleLowerCase('id').includes(q)).sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'})).slice(0,12);
-  box.innerHTML=rows.length?rows.map(j=>'<button type="button" class="btn secondary" style="text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center" onclick="importIndividualToGroup(\''+String(j.id).replace(/'/g,'\\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'<small style="display:block;font-weight:400;margin-top:3px">'+esc(j.paket||'Paket belum diisi')+'</small></span><strong>+ Tambah</strong></button>').join(''):'<div class="muted">Nama tidak ditemukan pada jadwal ini.</div>';
+  box.innerHTML=rows.length?rows.map(j=>'<button type="button" class="btn secondary" style="text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center" onclick="importIndividualToGroup(\''+String(j.id).replace(/'/g,'\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'<small style="display:block;font-weight:400;margin-top:3px">'+esc(j.paket||'Paket belum diisi')+'</small></span><strong>+ Tambah</strong></button>').join(''):'<div class="muted">Nama tidak ditemukan pada jadwal ini.</div>';
 }
 function importIndividualToGroup(id){
   const j=(data||[]).find(x=>String(x.id)===String(id));
@@ -5982,7 +5982,7 @@ function renderRoomAssignChoices(){
     const full=(room.member_ids||[]).length>=Number(room.capacity)&&!here;
     const meta=[j.jenis_kelamin||'Jenis kelamin belum diisi',j.family_group||j.nama_rombongan?'Keluarga: '+(j.family_group||j.nama_rombongan):'',j.family_relation?'Hubungan: '+j.family_relation:'',j.mahram_name?'Pendamping/mahram: '+j.mahram_name:'',j.keterangan?'Keterangan: '+j.keterangan:'',j.catatan?'Catatan: '+j.catatan:'',j.keterangan_rombongan?'Catatan group: '+j.keterangan_rombongan:'',Number(j.upgrade_amount||0)>0?'Upgrade: '+rupiah(j.upgrade_amount):'',assignedRoom?(here?'Sudah di kamar ini':'Saat ini: '+(assignedRoom.room_number?'Kamar '+assignedRoom.room_number:'Slot '+(assignedRoom.slot_no||''))+' · '+assignedRoom.hotel):'Belum ditempatkan'].filter(Boolean).join(' · ');
     const disabled=here||full;
-    return '<button type="button" class="room-assignee-option '+(here?'is-current':'')+'" '+(disabled?'disabled':'')+' onclick="assignRoomFromModal(\''+String(room.id).replace(/'/g,"\\'")+'\',\''+String(j.id).replace(/'/g,"\\'")+'\')"><span>'+esc(j.nama||'-')+(here?' ✓':'')+'</span><small>'+esc(meta)+(full?' · KAMAR PENUH':'')+'</small></button>';
+    return '<button type="button" class="room-assignee-option '+(here?'is-current':'')+'" '+(disabled?'disabled':'')+' onclick="assignRoomFromModal(\''+String(room.id).replace(/'/g,"\'")+'\',\''+String(j.id).replace(/'/g,"\'")+'\')"><span>'+esc(j.nama||'-')+(here?' ✓':'')+'</span><small>'+esc(meta)+(full?' · KAMAR PENUH':'')+'</small></button>';
   }).join(''):'<div class="room-assignee-empty">'+(q?'Tidak ada jamaah yang cocok dengan pencarian.':'Belum ada jamaah pada jadwal ini.')+'</div>';
 }
 function assignRoomFromModal(roomId,jamaahId){
@@ -6006,7 +6006,7 @@ function filterRoomMemberChoices(roomId,query=''){
   result.innerHTML=options.length?options.map(j=>{
     const already=assigned.has(String(j.id));
     const meta=[j.jenis_kelamin||'Jenis kelamin belum diisi',j.family_group||j.nama_rombongan?'Keluarga: '+(j.family_group||j.nama_rombongan):'',j.family_relation?'Hubungan: '+j.family_relation:'',j.mahram_name?'Pendamping/mahram: '+j.mahram_name:'',j.keterangan?'Keterangan: '+j.keterangan:'',j.catatan?'Catatan: '+j.catatan:'',j.keterangan_rombongan?'Catatan group: '+j.keterangan_rombongan:'',Number(j.upgrade_amount||0)>0?'Upgrade: '+rupiah(j.upgrade_amount):'',already?'Sudah ditempatkan di kamar lain':'Belum ditempatkan'].filter(Boolean).join(' · ');
-    return '<button type="button" class="room-assignee-option" onclick="moveRoomMember(\''+roomId+'\',\''+String(j.id).replace(/'/g,'\\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'</span><small>'+esc(meta)+'</small></button>';
+    return '<button type="button" class="room-assignee-option" onclick="moveRoomMember(\''+roomId+'\',\''+String(j.id).replace(/'/g,'\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'</span><small>'+esc(meta)+'</small></button>';
   }).join(''):'<div class="room-assignee-empty">'+(q?'Tidak ada jamaah yang cocok dengan pencarian.':'Tidak ada jamaah pada jadwal ini.')+'</div>';
 }
   
