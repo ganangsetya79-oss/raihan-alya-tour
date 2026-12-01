@@ -2068,6 +2068,14 @@ img,svg,video,canvas{max-width:100%}
     <div class="panel-head"><h2>Daftar Paket</h2><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" id="packageCount">0 paket</span><button class="btn secondary" type="button" onclick="publishMissingLocalPackages()">Sinkronkan Paket ke Semua Akun</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Nama Paket</th><th>Harga</th><th>Hotel</th><th>Durasi</th><th>Keberangkatan</th><th>Kepulangan</th><th>Aksi</th></tr></thead><tbody id="packageBody"></tbody></table></div>
   </div>
+  <div class="panel" id="packageAssignmentPanel">
+    <div class="panel-head"><div><h2>Penempatan Paket Jamaah</h2><div class="muted">Lihat jamaah berdasarkan paket dan pindahkan atau sesuaikan harga paket masing-masing.</div></div><span class="muted" id="packageAssignmentCount">0 jamaah</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <input id="packageMemberSearch" class="search" style="flex:1;min-width:200px" placeholder="Cari nama jamaah..." oninput="renderPackageAssignments()">
+      <select id="packageMemberDeparture" class="search" style="min-width:210px;width:auto" onchange="renderPackageAssignments()"><option value="">Semua jadwal keberangkatan</option></select>
+    </div>
+    <div id="packageAssignmentGroups"></div>
+  </div>
 </section>
 <section id="laporan" class="hidden">
   <div class="top"><h1>Laporan</h1><div class="muted">Rekap administrasi Raihan Alya Tour</div></div>
@@ -3695,7 +3703,42 @@ function packageByName(name){
 }
 function syncPackagePrice(selectId,priceId){const s=document.getElementById(selectId),p=document.getElementById(priceId);if(!p)return;const item=packageByName(s?.value);p.value=(item&&item.price!=='')?(Number(item.price)||0):''}
 function syncPackageMemberPrice(s){const item=packageByName(s.value),card=s.closest('.jamaah-member-card'),p=card?.querySelector('[data-field="harga"]');if(!p)return;p.value=(item&&item.price!=='')?(Number(item.price)||0):''}
-function renderPackages(){const b=document.getElementById('packageBody');if(!b)return;const a=getPackages();document.getElementById('packageCount').textContent=a.length+' paket';b.innerHTML=a.map(p=>'<tr><td><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.notes||'')+'</div></td><td>'+rupiah(p.price||0)+'</td><td>'+esc(p.hotel||'-')+'</td><td>'+esc(p.duration||'-')+'</td><td>'+esc(p.departure||'-')+'</td><td>'+esc(p.returnDate||'-')+'</td><td><div class="package-actions"><button type="button" class="btn" onclick="editPackage(\''+esc(p.id)+'\')">Edit</button><button type="button" class="btn danger" onclick="deletePackage(\''+esc(p.id)+'\')">Hapus</button></div></td></tr>').join('')}
+function renderPackages(){
+  const body=document.getElementById('packageBody');
+  if(body){const packages=getPackages();document.getElementById('packageCount').textContent=packages.length+' paket';body.innerHTML=packages.map(p=>'<tr><td><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.notes||'')+'</div></td><td>'+rupiah(p.price||0)+'</td><td>'+esc(p.hotel||'-')+'</td><td>'+esc(p.duration||'-')+'</td><td>'+esc(p.departure||'-')+'</td><td>'+esc(p.returnDate||'-')+'</td><td><div class="package-actions"><button type="button" class="btn" onclick="editPackage(\\''+esc(p.id)+'\\')">Edit</button><button type="button" class="btn danger" onclick="deletePackage(\\''+esc(p.id)+'\\')">Hapus</button></div></td></tr>').join('')}
+  renderPackageAssignments();
+}
+function renderPackageAssignments(){
+  const box=document.getElementById('packageAssignmentGroups');if(!box)return;
+  const search=(document.getElementById('packageMemberSearch')?.value||'').trim().toLocaleLowerCase('id');
+  const depSel=document.getElementById('packageMemberDeparture'),oldDep=depSel?.value||'';
+  if(depSel){const deps=[...(departures||[])].sort((a,b)=>String(a.start_date||'').localeCompare(String(b.start_date||'')));depSel.innerHTML='<option value="">Semua jadwal keberangkatan</option>'+deps.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name||d.start_date||'Jadwal')+'</option>').join('');if(deps.some(d=>String(d.id)===String(oldDep)))depSel.value=oldDep;}
+  const depFilter=depSel?.value||'';
+  const rows=(data||[]).filter(j=>String(j.kategori||'individu').toLowerCase()!=='complimentary'&&String(j.nama||'').toLocaleLowerCase('id').includes(search)&&(!depFilter||String(j.departure_id||'')===String(depFilter))).sort((x,y)=>String(x.nama||'').localeCompare(String(y.nama||''),'id',{sensitivity:'base'}));
+  const count=document.getElementById('packageAssignmentCount');if(count)count.textContent=rows.length+' jamaah';
+  if(!rows.length){box.innerHTML='<div class="notice">Belum ada jamaah yang sesuai dengan pencarian atau jadwal tersebut.</div>';return}
+  const packageNames=[...new Set([...getPackages().map(p=>p.name),...rows.map(j=>j.paket||'Other / Belum Diketahui')])];
+  box.innerHTML=packageNames.map(name=>{const members=rows.filter(j=>(j.paket||'Other / Belum Diketahui')===name);if(!members.length)return '';return '<div style="border:1px solid #e3e9e6;border-radius:10px;margin:0 0 12px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#f3f8f5"><b>'+esc(name)+'</b><span class="badge paid">'+members.length+' jamaah</span></div><div class="table-wrap"><table><thead><tr><th>Nama Jamaah</th><th>Jadwal</th><th>Paket</th><th>Harga Jamaah</th><th>Aksi</th></tr></thead><tbody>'+members.map(j=>{const dep=(departures||[]).find(d=>String(d.id)===String(j.departure_id));return '<tr data-package-member-row="'+esc(j.id)+'"><td><b>'+esc(j.nama||'-')+'</b><div class="muted">'+esc(j.hp||'')+'</div></td><td>'+esc(dep?.name||j.berangkat||'-')+'</td><td><select data-member-package style="min-width:150px;padding:8px;border:1px solid #d8dde0;border-radius:7px">'+packageOptions(j.paket||'Other / Belum Diketahui')+'</select></td><td><input data-member-price type="number" min="0" step="1000" value="'+Math.max(0,Number(j.harga)||0)+'" style="width:145px;max-width:100%;padding:8px;border:1px solid #d8dde0;border-radius:7px"></td><td><button type="button" class="btn small-btn" data-save-package-member>Simpan</button></td></tr>'}).join('')+'</tbody></table></div></div>'}).join('');
+}
+async function savePackageMemberAssignment(button){
+  const row=button.closest('[data-package-member-row]');if(!row)return;
+  if(typeof canEditModule==='function'&&!canEditModule('paket')){notice('Akun ini tidak memiliki izin mengubah paket jamaah.','error');return}
+  const id=row.getAttribute('data-package-member-row'),current=(data||[]).find(j=>String(j.id)===String(id));if(!current)return;
+  const paket=row.querySelector('[data-member-package]')?.value||'Other / Belum Diketahui';
+  const harga=Math.max(0,Number(row.querySelector('[data-member-price]')?.value)||0);
+  if(!paket){notice('Pilih paket terlebih dahulu.','error');return}
+  button.disabled=true;button.textContent='Menyimpan...';
+  try{
+    const payload={paket,harga};
+    const result=await jamaahSchemaSafeWrite(payload,safePayload=>sb.from('jamaah').update(safePayload).eq('id',id));
+    if(result.error){notice('Gagal memperbarui paket jamaah: '+(result.error.message||'Kesalahan database'),'error');return}
+    await syncToSpreadsheet('jamaah',{...current,...payload});
+    await loadData();renderAll();
+    notice('Paket dan harga '+(current.nama||'jamaah')+' berhasil diperbarui.');
+  }catch(error){notice('Terjadi kesalahan saat memperbarui paket: '+(error?.message||error),'error')}
+  finally{button.disabled=false;button.textContent='Simpan'}
+}
+document.getElementById('packageAssignmentGroups')?.addEventListener('click',event=>{const button=event.target.closest('[data-save-package-member]');if(button)savePackageMemberAssignment(button)});
 function resetPackageForm(){document.getElementById('packageForm')?.reset();document.getElementById('packageEditId').value='';document.getElementById('packageFormTitle').textContent='Tambah Paket'}
 async function savePackage(e){e.preventDefault();const name=document.getElementById('packageName').value.trim();if(!name){notice('Nama paket wajib diisi.','error');return}const a=getPackages(),id=document.getElementById('packageEditId').value||'pkg-'+Date.now();const item={id,name,price:document.getElementById('packagePrice').value,hotel:document.getElementById('packageHotel').value.trim(),duration:document.getElementById('packageDuration').value.trim(),departure:document.getElementById('packageDeparture').value.trim(),returnDate:document.getElementById('packageReturn').value.trim(),notes:document.getElementById('packageNotes').value.trim()};if(a.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==id)){notice('Nama paket sudah ada.','error');return}const payload={id,name,price:item.price,hotel:item.hotel,duration:item.duration,departure:item.departure,return_date:item.returnDate,notes:item.notes};const {error}=await sb.from('packages').upsert(payload,{onConflict:'id'});if(error){notice('Gagal menyimpan paket ke database bersama: '+error.message,'error');return}const i=a.findIndex(p=>p.id===id);if(i>=0)a[i]=item;else a.push(item);savePackages(a);renderPackages();refreshPackageSelects();resetPackageForm();notice('Paket berhasil disimpan dan dibagikan ke semua akun.')}
 async function publishMissingLocalPackages(){
