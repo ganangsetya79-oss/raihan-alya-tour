@@ -2376,7 +2376,7 @@ const paymentContributionFor=id=>{
     if(memberCount>0){
       const totalHarga=members.reduce((a,m)=>a+Math.max(0,Number(m.harga||0)),0);
       const memberHarga=Math.max(0,Number(x.harga||0));
-      const shared=payments.filter(p=>isRombonganPayment(p)&&!groupAllocationsFor(p).length&&members.some(m=>String(m.id)===String(p.jamaah_id)));
+  box.innerHTML=rows.length?rows.map(j=>'<button type="button" class="btn secondary" style="text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center" onclick="importIndividualToGroup(\''+esc(j.id)+'\')"><span>'+esc(j.nama||'-')+'<small style="display:block;font-weight:400;margin-top:3px">'+esc(j.paket||'Paket belum diisi')+'</small></span><strong>+ Tambah</strong></button>').join(''):'<div class="muted">Nama tidak ditemukan pada jadwal ini.</div>';
       for(const p of shared){
         const ratio=totalHarga>0?(memberHarga/totalHarga):(1/memberCount);
         paid+=Number(p.amount||0)*ratio;
@@ -6006,7 +6006,7 @@ function filterRoomMemberChoices(roomId,query=''){
   result.innerHTML=options.length?options.map(j=>{
     const already=assigned.has(String(j.id));
     const meta=[j.jenis_kelamin||'Jenis kelamin belum diisi',j.family_group||j.nama_rombongan?'Keluarga: '+(j.family_group||j.nama_rombongan):'',j.family_relation?'Hubungan: '+j.family_relation:'',j.mahram_name?'Pendamping/mahram: '+j.mahram_name:'',j.keterangan?'Keterangan: '+j.keterangan:'',j.catatan?'Catatan: '+j.catatan:'',j.keterangan_rombongan?'Catatan group: '+j.keterangan_rombongan:'',Number(j.upgrade_amount||0)>0?'Upgrade: '+rupiah(j.upgrade_amount):'',already?'Sudah ditempatkan di kamar lain':'Belum ditempatkan'].filter(Boolean).join(' · ');
-    return '<button type="button" class="room-assignee-option" onclick="moveRoomMember(\''+roomId+'\',\''+String(j.id).replace(/'/g,'\\\\\\'')+'\')"><span>'+esc(j.nama||'-')+'</span><small>'+esc(meta)+'</small></button>';
+     return '<button type="button" class="room-assignee-option" onclick="moveRoomMember(\''+esc(roomId)+'\',\''+esc(j.id)+'\')"><span>'+esc(j.nama||'-')+'</span><small>'+esc(meta)+'</small></button>';
   }).join(''):'<div class="room-assignee-empty">'+(q?'Tidak ada jamaah yang cocok dengan pencarian.':'Tidak ada jamaah pada jadwal ini.')+'</div>';
 }
   
