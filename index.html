@@ -3856,23 +3856,23 @@ function jamaahFilteredRows(){
   const scheduleStatusFilter=document.getElementById('jamaahScheduleStatusFilter')?.value||'';
   const groupFilter=document.getElementById('jamaahGroupFilter')?.value||'';
   const sortFilter=document.getElementById('jamaahSortFilter')?.value||'az';
+  // Hitung daftar DP sekali saja bila filter terkait dipakai; jangan memindai semua transaksi untuk setiap jamaah.
+  const dpIds=statusFilter==='no-dp'?new Set((payments||[]).filter(p=>/\\bdp\\b|down payment|uang muka|tanda jadi/i.test(String(p.note||p.payment_type||p.type||p.keterangan||''))).map(p=>String(p.jamaah_id||''))):null;
   const rows=data.filter(x=>{
     const hay=(x.nama+' '+(x.nik||'')+' '+(x.hp||'')+' '+(x.paket||'')+' '+(x.jenis_kelamin||'')+' '+(x.nama_rombongan||'')+' '+(x.keterangan_rombongan||'')+' '+(x.kategori||'')+' '+(x.keterangan||'')+' '+(x.catatan||'')).toLowerCase();
-    const matchesSearch=hay.includes(q);
+    if(q&&!hay.includes(q))return false;
     const isGroupRow=x.kategori==='grup'||!!String(x.nama_rombongan||'').trim();
-    const matchesGroup=!groupFilter||(groupFilter==='group'&&isGroupRow)||(groupFilter==='individual'&&!isGroupRow);
-    const matchesDeparture=!departureFilter||String(x.departure_id||'')===String(departureFilter);
+    if(groupFilter&&!((groupFilter==='group'&&isGroupRow)||(groupFilter==='individual'&&!isGroupRow)))return false;
+    if(departureFilter&&String(x.departure_id||'')!==String(departureFilter))return false;
     const hasDeparture=!!(String(x.departure_id||'').trim()||String(x.berangkat||'').trim());
-    const matchesScheduleStatus=!scheduleStatusFilter||(scheduleStatusFilter==='assigned'&&hasDeparture)||(scheduleStatusFilter==='missing'&&!hasDeparture);
-    const paid=paidFor(x.id);
-    const hasDP=jamaahHasDPTransaction(x);
-    const matchesStatus=!statusFilter
-      ||(statusFilter==='lunas'&&isPaid(x)&&!isComplimentary(x))
-      ||(statusFilter==='belum'&&!isPaid(x))
-      ||(statusFilter==='no-payment'&&paid<=0&&!isComplimentary(x))
-      ||(statusFilter==='no-dp'&&!hasDP&&!isComplimentary(x)&&!isPaid(x))
-      ||(statusFilter==='complimentary'&&isComplimentary(x));
-    return matchesSearch&&matchesDeparture&&matchesScheduleStatus&&matchesStatus&&matchesGroup;
+    if(scheduleStatusFilter==='assigned'&&!hasDeparture)return false;
+    if(scheduleStatusFilter==='missing'&&hasDeparture)return false;
+    if(statusFilter==='lunas'&&!isPaid(x))return false;
+    if(statusFilter==='belum'&&isPaid(x))return false;
+    if(statusFilter==='complimentary'&&!isComplimentary(x))return false;
+    if(statusFilter==='no-payment'&&(paidFor(x.id)>0||isComplimentary(x)))return false;
+    if(statusFilter==='no-dp'&&(dpIds.has(String(x.id))||isComplimentary(x)||isPaid(x)))return false;
+    return true;
   });
   return rows.sort((a,b)=>{
     if(sortFilter==='created-desc'||sortFilter==='created-asc'){
