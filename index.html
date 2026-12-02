@@ -5310,7 +5310,7 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
     let payloads=[];
     if(isGroupMemberAllocation||isWholeGroup){
       const members=isWholeGroup?groupMembersFor(selectedJamaah):selectedValues.map(id=>(data||[]).find(x=>String(x.id)===String(id))).filter(Boolean);
-      if(members.length!==selectedValues.length||!members.length||members.some(m=>!isGroupJamaah(m))){notice('Pilih anggota yang berasal dari group yang sama.','error');return}
+      if((isWholeGroup?members.length===0:members.length!==selectedValues.length)||!members.length||members.some(m=>!isGroupJamaah(m))){notice('Pilih anggota yang berasal dari group yang sama.','error');return}
       const groupKeys=new Set(members.map(m=>normalizeGroupName(groupNameFor(m))+'|'+String(m.group_id||m.departure_id||'')));
       if(groupKeys.size!==1){notice('Anggota yang dipilih harus berasal dari satu group yang sama.','error');return}
       const balances=members.map(m=>Math.max(0,remainFor(m)));
