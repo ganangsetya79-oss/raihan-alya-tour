@@ -5308,8 +5308,8 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
     if(method==='Transfer'&&!bank){notice('Pilih bank transfer: Bank Muamalat atau BSI.','error');return}
     const wasEdit=!!editingPaymentId;
     let payloads=[];
-    if(isGroupMemberAllocation){
-      const members=selectedValues.map(id=>(data||[]).find(x=>String(x.id)===String(id))).filter(Boolean);
+    if(isGroupMemberAllocation||isWholeGroup){
+      const members=isWholeGroup?groupMembersFor(selectedJamaah):selectedValues.map(id=>(data||[]).find(x=>String(x.id)===String(id))).filter(Boolean);
       if(members.length!==selectedValues.length||!members.length||members.some(m=>!isGroupJamaah(m))){notice('Pilih anggota yang berasal dari group yang sama.','error');return}
       const groupKeys=new Set(members.map(m=>normalizeGroupName(groupNameFor(m))+'|'+String(m.group_id||m.departure_id||'')));
       if(groupKeys.size!==1){notice('Anggota yang dipilih harus berasal dari satu group yang sama.','error');return}
@@ -5344,6 +5344,8 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
       }
       if(amountParts.reduce((sum,v)=>sum+v,0)!==amount){notice('Jumlah alokasi individu harus sama persis dengan total pembayaran '+rupiah(amount)+'.','error');return}
       if(discountParts.reduce((sum,v)=>sum+v,0)!==discount){notice('Jumlah alokasi diskon harus sama persis dengan total diskon '+rupiah(discount)+'.','error');return}
+      const overAllocated=members.findIndex((m,i)=>amountParts[i]+discountParts[i]>balances[i]+1);
+      if(overAllocated>=0){notice('Alokasi untuk '+(members[overAllocated].nama||'jamaah')+' melebihi sisa tagihannya. Ubah nominal alokasi agar sesuai.','error');return}
       const groupName=groupNameFor(members[0]);
       const allocations=members.map((m,i)=>({id:String(m.id),amount:amountParts[i],discount:discountParts[i]})).filter(x=>x.amount>0||x.discount>0);
       payloads=[{
