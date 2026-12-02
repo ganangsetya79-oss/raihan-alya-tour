@@ -4201,7 +4201,7 @@ function renderPaymentHistory(){
       <td><span class="badge ${p.method==='Transfer'?'paid':'unpaid'}">${esc(p.method||'-')}</span></td>
       <td>${esc(bank)}</td>
       <td>${esc(displayPaymentNote(p)||'-')}</td>
-      <td><div class="payment-action-group"><button class="btn small-btn" type="button" onclick="editPayment('${p.id}')">✏️ Edit</button><button class="btn secondary small-btn" type="button" onclick="printInvoice('${p.jamaah_id}')">🧾 Invoice</button><button class="btn secondary small-btn" type="button" onclick="printPayment('${p.id}')">🖨️ Nota</button>${allocations.length?'<button class="btn secondary small-btn" type="button" onclick="printIndividualPaymentReceipts(\''+p.id+'\')">🧾 Kuitansi Individu</button>':''}<button class="btn danger small-btn" type="button" onclick="deletePayment('${p.id}')">Hapus</button></div></td>
+      <td><div class="payment-action-group"><button class="btn small-btn" type="button" onclick="editPayment('${p.id}')">✏️ Edit</button><button class="btn secondary small-btn" type="button" onclick="printInvoice('${p.jamaah_id}')">🧾 Invoice</button><button class="btn secondary small-btn" type="button" onclick="printPayment('${p.id}')">🖨️ Nota</button>${(allocations.length||rombonganPayment)?'<button class="btn secondary small-btn" type="button" onclick="printIndividualPaymentReceipts(\''+p.id+'\')">🧾 Kuitansi Individu</button>':''}<button class="btn danger small-btn" type="button" onclick="deletePayment('${p.id}')">Hapus</button></div></td>
     </tr>`;
   }).join('')||'<tr><td colspan="10">Tidak ada transaksi yang sesuai pencarian.</td></tr>';
 }
