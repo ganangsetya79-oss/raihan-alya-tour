@@ -4242,7 +4242,15 @@ function printPayment(paymentId){
   const total=group?(selectedMembers.length?selectedMembers.reduce((a,m)=>a+totalBillFor(m),0):groupTotalFor(j)):totalBillFor(j);
   const paid=Number(p.amount||0);
   const inv=invoiceNumber(p);
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(inv)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#222}.page{width:180mm;margin:auto;padding:12mm}.head{border-bottom:2px solid #173f35;padding-bottom:8px;margin-bottom:12px}.company{font-size:18px;font-weight:800;color:#173f35}.sub{font-size:11px;color:#666;margin-top:3px}.title{text-align:center;font-weight:800;font-size:16px;margin:14px 0}.meta{font-size:11px;line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ccc;padding:5px}th{background:#f3f6f4;text-align:left}.right{text-align:right}.summary{margin-top:12px;border:1px solid #ddd;padding:9px;font-size:11px}.summary div{display:flex;justify-content:space-between;padding:3px 0}.grand{font-weight:800;border-top:1px solid #173f35;margin-top:4px;padding-top:5px}.sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10px}.space{height:42px}@media print{@page{size:A5;margin:0}.page{width:auto;padding:9mm}}</style></head><body><div class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">BUKTI PEMBAYARAN</div><div class="meta"><b>No. Nota:</b> '+esc(inv)+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'<br><b>'+ (group?'Group':'Jamaah') +':</b> '+esc(label)+'</div>'+ (group?'<table><thead><tr><th>No</th><th>Nama Jamaah</th><th>Paket</th><th class="right">Harga</th></tr></thead><tbody>'+rows+'</tbody></table>':'') +'<div class="summary"><div><span>Total Tagihan</span><b>'+rupiah(total)+'</b></div><div><span>Pembayaran Ini</span><b>'+rupiah(paid)+'</b></div><div><span>Metode</span><b>'+esc(p.method||'-')+'</b></div><div><span>Bank</span><b>'+esc(p.bank||'-')+'</b></div><div><span>Keterangan</span><b>'+esc(displayPaymentNote(p)||'-')+'</b></div><div class="grand"><span>Terima Pembayaran</span><b>'+rupiah(paid)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></div></body></html>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(inv)+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#222}.page{width:180mm;margin:auto;padding:12mm}.head{border-bottom:2px solid #173f35;padding-bottom:8px;margin-bottom:12px}.company{font-size:18px;font-weight:800;color:#173f35}.sub{font-size:11px;color:#666;margin-top:3px}.title{text-align:center;font-weight:800;font-size:16px;margin:14px 0}.meta{font-size:11px;line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ccc;padding:5px}th{background:#f3f6f4;text-align:left}.right{text-align:right}.summary{margin-top:12px;border:1px solid #ddd;padding:9px;font-size:11px}.summary div{display:flex;justify-content:space-between;padding:3px 0}.grand{font-weight:800;border-top:1px solid #173f35;margin-top:4px;padding-top:5px}.sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10px}.space{height:42px}@media print{@page{size:A5;margin:0}.page{width:auto;padding:9mm}}
+/* Komet lembut ala Your Name — tanpa pesawat dan asap */
+.dashboard-plane,.dashboard-plane-smoke{display:none!important}
+.dashboard-comet{position:absolute;z-index:6;left:0;top:0;width:9px;height:9px;border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(0,0,0);will-change:transform,opacity;transition:opacity .22s ease;filter:drop-shadow(0 0 5px rgba(255,224,151,.95))}
+.dashboard-comet.is-visible{opacity:1}
+.dashboard-comet::before{content:"";position:absolute;left:50%;top:50%;width:clamp(72px,10vw,138px);height:3px;transform:translate(-100%,-50%);transform-origin:right center;border-radius:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,246,218,.12) 28%,rgba(255,224,151,.62) 76%,rgba(255,255,255,.98));filter:blur(1px)}
+.dashboard-comet::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff8df 28%,#f5c96e 55%,rgba(245,201,110,0) 100%);box-shadow:0 0 9px 3px rgba(255,226,160,.78),0 0 20px 7px rgba(255,208,112,.28)}
+@media(prefers-reduced-motion:reduce){.dashboard-comet{display:none!important}}
+</style></head><body><div class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">BUKTI PEMBAYARAN</div><div class="meta"><b>No. Nota:</b> '+esc(inv)+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'<br><b>'+ (group?'Group':'Jamaah') +':</b> '+esc(label)+'</div>'+ (group?'<table><thead><tr><th>No</th><th>Nama Jamaah</th><th>Paket</th><th class="right">Harga</th></tr></thead><tbody>'+rows+'</tbody></table>':'') +'<div class="summary"><div><span>Total Tagihan</span><b>'+rupiah(total)+'</b></div><div><span>Pembayaran Ini</span><b>'+rupiah(paid)+'</b></div><div><span>Metode</span><b>'+esc(p.method||'-')+'</b></div><div><span>Bank</span><b>'+esc(p.bank||'-')+'</b></div><div><span>Keterangan</span><b>'+esc(displayPaymentNote(p)||'-')+'</b></div><div class="grand"><span>Terima Pembayaran</span><b>'+rupiah(paid)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></div></body></html>');
   w.document.close();
   w.focus();
   setTimeout(()=>w.print(),250);
@@ -6121,52 +6129,38 @@ function filterRoomMemberChoices(roomId,query=''){
 }
   
 
-// Pesawat mengikuti kursor dengan gerakan halus dan jejak asap lembut.
-(function setupDashboardPlane(){
+// Efek komet sederhana: cahaya putih-keemasan dengan ekor panjang yang halus.
+(function setupDashboardComet(){
  const header=document.querySelector('.dashboard-top');
- if(!header||header.dataset.planeReady==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- header.dataset.planeReady='1';
- const plane=document.createElement('span');
- plane.className='dashboard-plane';plane.setAttribute('aria-hidden','true');
- plane.innerHTML='<svg viewBox="0 0 48 48" role="presentation"><path class="plane-body" d="M23.8 3.8c1.3 0 2.3 1.1 2.3 2.5v12.1l15.1 9.2c.9.6 1.4 1.6 1.2 2.5-.2.8-1 1.2-1.9 1l-14.4-4.4v9.1l5.2 3.5c.6.4.9 1.1.7 1.8l-.2.8-7.9-2.6-7.9 2.6-.2-.8c-.2-.7.1-1.4.7-1.8l5.2-3.5v-9.1L7.3 31.1c-.9.2-1.7-.2-1.9-1-.2-.9.3-1.9 1.2-2.5l15.1-9.2V6.3c0-1.4.9-2.5 2.1-2.5Z"/><path class="plane-detail" d="M21.8 20.3h4.4v6.1l-2.2-.7-2.2.7z"/></svg>';
- header.appendChild(plane);
- let targetX=0,targetY=0,currentX=0,currentY=0,lastX=0,lastY=0,angle=0,lastPuff=0,raf=0,visible=false;
+ if(!header||header.dataset.cometReady==='1'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ header.dataset.cometReady='1';
+ const comet=document.createElement('span');
+ comet.className='dashboard-comet';
+ comet.setAttribute('aria-hidden','true');
+ header.appendChild(comet);
+ let targetX=0,targetY=0,x=0,y=0,angle=0,lastX=0,lastY=0,raf=0,active=false;
  function animate(){
-  raf=0;
-  currentX+=(targetX-currentX)*.19;
-  currentY+=(targetY-currentY)*.19;
-  plane.style.transform='translate3d('+currentX+'px,'+currentY+'px,0) translate(-50%,-50%) rotate('+angle+'deg)';
-  if(Math.abs(targetX-currentX)>.25||Math.abs(targetY-currentY)>.25)raf=requestAnimationFrame(animate);
- }
- function makePuff(x,y,dx,dy){
-  const puff=document.createElement('span');puff.className='dashboard-plane-smoke';puff.setAttribute('aria-hidden','true');
-  puff.style.setProperty('--puff-x',x+'px');puff.style.setProperty('--puff-y',y+'px');
-  puff.style.setProperty('--puff-size',(15+Math.random()*13)+'px');
-  puff.style.setProperty('--puff-drift',((Math.random()-.5)*16)+'px');
-  header.appendChild(puff);
-  puff.addEventListener('animationend',()=>puff.remove(),{once:true});
+  x+=(targetX-x)*.22;
+  y+=(targetY-y)*.22;
+  comet.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)';
+  if(Math.abs(targetX-x)>.15||Math.abs(targetY-y)>.15)raf=requestAnimationFrame(animate);
+  else raf=0;
  }
  header.addEventListener('pointermove',event=>{
   if(event.pointerType==='touch')return;
   const rect=header.getBoundingClientRect();
-  targetX=Math.max(25,Math.min(rect.width-25,event.clientX-rect.left));
-  targetY=Math.max(25,Math.min(rect.height-25,event.clientY-rect.top));
-  const dx=targetX-lastX,dy=targetY-lastY,dist=Math.hypot(dx,dy);
-  if(dist>1.5){angle=Math.atan2(dy,dx)*180/Math.PI+90;lastX=targetX;lastY=targetY}
-  if(!visible){currentX=targetX;currentY=targetY;visible=true;plane.classList.add('is-visible')}
+  targetX=event.clientX-rect.left;
+  targetY=event.clientY-rect.top;
+  const dx=targetX-lastX,dy=targetY-lastY;
+  if(Math.hypot(dx,dy)>1){angle=Math.atan2(dy,dx)*180/Math.PI;lastX=targetX;lastY=targetY;}
+  if(!active){x=targetX;y=targetY;active=true;comet.classList.add('is-visible');}
   if(!raf)raf=requestAnimationFrame(animate);
-  const now=performance.now();
-  if(dist>2&&now-lastPuff>95){
-   const len=Math.max(dist,1),backX=targetX-(dx/len)*19,backY=targetY-(dy/len)*19;
-   makePuff(backX,backY,dx,dy);lastPuff=now;
-  }
  });
  header.addEventListener('pointerleave',()=>{
-  visible=false;plane.classList.remove('is-visible');
-  if(raf){cancelAnimationFrame(raf);raf=0}
+  active=false;comet.classList.remove('is-visible');
+  if(raf){cancelAnimationFrame(raf);raf=0;}
  });
 })();
-
 // Muat ulang dashboard setelah 5 menit tanpa aktivitas pengguna.
 (function setupIdleAutoRefresh(){
   const IDLE_REFRESH_MS=5*60*1000;
