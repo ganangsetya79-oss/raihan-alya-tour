@@ -3940,6 +3940,32 @@ async function publishMissingLocalPackages(){
 }
 function editPackage(id){const p=getPackages().find(x=>x.id===id);if(!p)return;document.getElementById('packageEditId').value=p.id;document.getElementById('packageName').value=p.name||'';document.getElementById('packagePrice').value=p.price||'';document.getElementById('packageHotel').value=p.hotel||'';document.getElementById('packageDuration').value=p.duration||'';document.getElementById('packageDeparture').value=p.departure||'';document.getElementById('packageReturn').value=p.returnDate||'';document.getElementById('packageNotes').value=p.notes||'';document.getElementById('packageFormTitle').textContent='Edit Paket';document.getElementById('packageName').focus()}
 async function deletePackage(id){const p=getPackages().find(x=>x.id===id);if(!p)return;if(!confirm('Hapus paket '+p.name+'? Data jamaah yang sudah memakai paket ini tidak ikut terhapus.'))return;const {error}=await sb.from('packages').delete().eq('id',id);if(error){notice('Gagal menghapus paket dari database bersama: '+error.message,'error');return}const a=getPackages().filter(x=>x.id!==id);savePackages(a);renderPackages();refreshPackageSelects();notice('Paket berhasil dihapus dari semua akun.')}
+function printIndividualPaymentReceipts(paymentId,onlyMemberId=''){
+  const p=payments.find(x=>String(x.id)===String(paymentId));
+  if(!p){notice('Transaksi tidak ditemukan.','error');return}
+  const owner=data.find(x=>String(x.id)===String(p.jamaah_id));
+  if(!owner){notice('Data jamaah untuk transaksi ini tidak ditemukan.','error');return}
+  const stored=groupAllocationsFor(p);
+  let rows=stored.map(a=>({member:data.find(m=>String(m.id)===String(a.id)),amount:Number(a.amount||0),discount:Number(a.discount||0)})).filter(x=>x.member);
+  if(!rows.length&&isGroupJamaah(owner)){
+    const members=groupMembersFor(owner);
+    const split=total=>members.map((_,i)=>Math.floor(total/members.length)+(i<total-Math.floor(total/members.length)*members.length?1:0));
+    const amounts=split(Number(p.amount||0)),discounts=split(Number(p.discount||0));
+    rows=members.map((member,i)=>({member,amount:amounts[i],discount:discounts[i]}));
+  }
+  if(!rows.length)rows=[{member:owner,amount:Number(p.amount||0),discount:Number(p.discount||0)}];
+  if(onlyMemberId)rows=rows.filter(x=>String(x.member.id)===String(onlyMemberId));
+  if(!rows.length){notice('Alokasi kuitansi jamaah tidak ditemukan.','error');return}
+  const w=window.open('','_blank','width=760,height=850');
+  if(!w){notice('Pop-up diblokir browser. Izinkan pop-up untuk mencetak kuitansi.','error');return}
+  const pages=rows.map((x,i)=>{
+    const inv=invoiceNumber(p)+'-'+String(i+1).padStart(2,'0');
+    const net=Math.max(0,x.amount-x.discount);
+    return '<section class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">KUITANSI PEMBAYARAN JAMAAH</div><div class="meta"><b>No. Kuitansi:</b> '+esc(inv)+'<br><b>No. Transaksi Group:</b> '+esc(invoiceNumber(p))+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'</div><table><tbody><tr><th>Nama Jamaah</th><td>'+esc(x.member.nama||'-')+'</td></tr><tr><th>Paket</th><td>'+esc(x.member.paket||'-')+'</td></tr><tr><th>Jadwal</th><td>'+esc(departureFor(x.member)?.name||'-')+'</td></tr><tr><th>Pembayaran</th><td>'+rupiah(x.amount)+'</td></tr><tr><th>Diskon</th><td>'+rupiah(x.discount)+'</td></tr><tr><th>Metode</th><td>'+esc(p.method||'-')+(p.bank?' — '+esc(p.bank):'')+'</td></tr><tr><th>Keterangan</th><td>'+esc(displayPaymentNote(p)||'Pembayaran group')+'</td></tr></tbody></table><div class="summary"><div><span>Jumlah diterima untuk jamaah ini</span><b>'+rupiah(x.amount)+'</b></div><div><span>Nilai setelah diskon</span><b>'+rupiah(net)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></section>';
+  }).join('');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Kuitansi Individu '+esc(invoiceNumber(p))+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;color:#222}.page{width:180mm;min-height:125mm;margin:0 auto;padding:12mm;page-break-after:always}.page:last-child{page-break-after:auto}.head{border-bottom:2px solid #173f35;padding-bottom:8px;margin-bottom:12px}.company{font-size:18px;font-weight:800;color:#173f35}.sub{font-size:11px;color:#666;margin-top:3px}.title{text-align:center;font-weight:800;font-size:16px;margin:14px 0}.meta{font-size:11px;line-height:1.7;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{width:38%;background:#f3f6f4}.summary{margin-top:12px;border:1px solid #ddd;padding:9px;font-size:11px}.summary div{display:flex;justify-content:space-between;padding:4px 0}.sign{margin-top:25px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10px}.space{height:38px}@media print{@page{size:A5;margin:0}.page{width:auto;min-height:0;padding:9mm}}</style></head><body>'+pages+'</body></html>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),250);
+}
 function printPayment(paymentId){
   const p=payments.find(x=>x.id===paymentId);
   if(!p){notice('Transaksi tidak ditemukan.','error');return}
@@ -4175,7 +4201,7 @@ function renderPaymentHistory(){
       <td><span class="badge ${p.method==='Transfer'?'paid':'unpaid'}">${esc(p.method||'-')}</span></td>
       <td>${esc(bank)}</td>
       <td>${esc(displayPaymentNote(p)||'-')}</td>
-      <td><div class="payment-action-group"><button class="btn small-btn" type="button" onclick="editPayment('${p.id}')">✏️ Edit</button><button class="btn secondary small-btn" type="button" onclick="printInvoice('${p.jamaah_id}')">🧾 Invoice</button><button class="btn secondary small-btn" type="button" onclick="printPayment('${p.id}')">🖨️ Nota</button><button class="btn danger small-btn" type="button" onclick="deletePayment('${p.id}')">Hapus</button></div></td>
+      <td><div class="payment-action-group"><button class="btn small-btn" type="button" onclick="editPayment('${p.id}')">✏️ Edit</button><button class="btn secondary small-btn" type="button" onclick="printInvoice('${p.jamaah_id}')">🧾 Invoice</button><button class="btn secondary small-btn" type="button" onclick="printPayment('${p.id}')">🖨️ Nota</button>${allocations.length?'<button class="btn secondary small-btn" type="button" onclick="printIndividualPaymentReceipts(\''+p.id+'\')">🧾 Kuitansi Individu</button>':''}<button class="btn danger small-btn" type="button" onclick="deletePayment('${p.id}')">Hapus</button></div></td>
     </tr>`;
   }).join('')||'<tr><td colspan="10">Tidak ada transaksi yang sesuai pencarian.</td></tr>';
 }
@@ -5291,15 +5317,33 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
       const totalRemaining=balances.reduce((sum,v)=>sum+v,0);
       if(totalRemaining<=0){notice('Anggota yang dipilih sudah tidak memiliki sisa tagihan.','error');return}
       if(amount+discount>totalRemaining+1){notice('Total pembayaran dan diskon melebihi sisa tagihan anggota yang dipilih ('+rupiah(totalRemaining)+').','error');return}
-      const weights=balances.map((v,i)=>v>0?v:0);
-      const weightTotal=weights.reduce((sum,v)=>sum+v,0);
-      const allocate=total=>{
-        const out=weights.map(w=>Math.floor(total*w/weightTotal));
-        const lastPositive=weights.reduce((last,w,i)=>w>0?i:last,-1);
-        if(lastPositive>=0)out[lastPositive]+=total-out.reduce((sum,v)=>sum+v,0);
-        return out;
+      const splitEvenly=total=>{
+        const base=Math.floor(total/members.length),remainder=total-base*members.length;
+        return members.map((_,i)=>base+(i<remainder?1:0));
       };
-      const amountParts=allocate(amount),discountParts=allocate(discount);
+      let amountParts=splitEvenly(amount),discountParts=splitEvenly(discount);
+      const existingPayment=wasEdit?payments.find(x=>String(x.id)===String(editingPaymentId)):null;
+      const existingAllocations=existingPayment?groupAllocationsFor(existingPayment):[];
+      if(existingAllocations.length===members.length&&existingAllocations.every(a=>members.some(m=>String(m.id)===String(a.id)))){
+        amountParts=members.map((m,i)=>Number(existingAllocations.find(a=>String(a.id)===String(m.id))?.amount??amountParts[i]));
+        discountParts=members.map((m,i)=>Number(existingAllocations.find(a=>String(a.id)===String(m.id))?.discount??discountParts[i]));
+      }
+      for(let i=0;i<members.length;i++){
+        const enteredAmount=window.prompt('Nominal pembayaran untuk '+(members[i].nama||'Jamaah')+' (Rp). Total harus '+rupiah(amount)+'.',String(amountParts[i]));
+        if(enteredAmount===null)return;
+        const parsedAmount=Math.round(Number(String(enteredAmount).replace(/[^0-9,-]/g,'').replace(',','.')));
+        if(!Number.isFinite(parsedAmount)||parsedAmount<0){notice('Nominal alokasi tidak valid untuk '+(members[i].nama||'jamaah')+'.','error');return}
+        amountParts[i]=parsedAmount;
+        if(discount>0){
+          const enteredDiscount=window.prompt('Diskon untuk '+(members[i].nama||'Jamaah')+' (Rp). Total diskon harus '+rupiah(discount)+'.',String(discountParts[i]));
+          if(enteredDiscount===null)return;
+          const parsedDiscount=Math.round(Number(String(enteredDiscount).replace(/[^0-9,-]/g,'').replace(',','.')));
+          if(!Number.isFinite(parsedDiscount)||parsedDiscount<0){notice('Nominal diskon tidak valid untuk '+(members[i].nama||'jamaah')+'.','error');return}
+          discountParts[i]=parsedDiscount;
+        }else discountParts[i]=0;
+      }
+      if(amountParts.reduce((sum,v)=>sum+v,0)!==amount){notice('Jumlah alokasi individu harus sama persis dengan total pembayaran '+rupiah(amount)+'.','error');return}
+      if(discountParts.reduce((sum,v)=>sum+v,0)!==discount){notice('Jumlah alokasi diskon harus sama persis dengan total diskon '+rupiah(discount)+'.','error');return}
       const groupName=groupNameFor(members[0]);
       const allocations=members.map((m,i)=>({id:String(m.id),amount:amountParts[i],discount:discountParts[i]})).filter(x=>x.amount>0||x.discount>0);
       payloads=[{
