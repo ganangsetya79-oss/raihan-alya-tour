@@ -3429,6 +3429,8 @@ function attendanceUpdateSubmitState(){
  btn.textContent=hasIn?'Absen Pulang':'Absen Masuk';
  btn.disabled=!!hasOut||!attendancePhotoBlob||!attendanceGps||attendanceGps.distance>(Number(attendanceOffice?.radius_m)||ATTENDANCE_RADIUS_DEFAULT)||attendanceGps.accuracy>100;
  if(hasOut)btn.textContent='Absensi Hari Ini Selesai';
+ const help=document.getElementById('attendanceHelp');
+ if(help&&!hasOut&&hasIn)help.textContent='Absen masuk sudah tercatat. Untuk absen pulang, aktifkan kamera, ambil selfie pulang, lalu tekan Absen Pulang. GPS diperiksa otomatis.';
 }
 async function attendanceUploadPhoto(blob,kind){
  const path=currentUser.id+'/'+attendanceToday()+'/'+kind+'-'+Date.now()+'.jpg';
@@ -3459,9 +3461,17 @@ async function attendanceSubmit(){
   attendanceTodayRecord=q.data;attendancePhotoBlob=null;attendanceGps=null;
   attendanceStopCamera();attendanceUpdateTodayUI();await attendanceLoadRecords();
   attendanceNotice(isCheckout?'Absen pulang berhasil disimpan.':'Absen masuk berhasil disimpan.');
-  document.getElementById('attendanceCameraBox').innerHTML='<span>Foto berhasil disimpan</span>';
-  document.getElementById('attendanceGpsStatus').textContent='Lokasi sudah tersimpan';
+  document.getElementById('attendanceCameraBox').innerHTML='<span>'+(isCheckout?'Absensi hari ini selesai.':'Siap untuk selfie absen pulang. Aktifkan kamera kembali.')+'</span>';
+  document.getElementById('attendanceGpsStatus').textContent=isCheckout?'Absensi selesai':'Memperbarui lokasi untuk absen pulang...';
   document.getElementById('attendanceDistance').textContent='-';document.getElementById('attendanceAccuracy').textContent='-';
+  if(!isCheckout){
+    const help=document.getElementById('attendanceHelp');
+    if(help)help.textContent='Absen masuk berhasil. Untuk absen pulang, aktifkan kamera lagi, ambil selfie pulang, lalu klik Absen Pulang. Lokasi GPS sedang diperiksa otomatis.';
+    await attendanceCheckLocation();
+  }else{
+    const help=document.getElementById('attendanceHelp');
+    if(help)help.textContent='Absensi hari ini sudah lengkap. Terima kasih.';
+  }
  }catch(e){console.error(e);attendanceNotice('Gagal menyimpan absensi: '+(e.message||'Kesalahan database/storage'),'error')}
  finally{btn.disabled=false;attendanceUpdateSubmitState()}
 }
