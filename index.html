@@ -2353,7 +2353,6 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
           <div><small>Akurasi GPS</small><strong id="attendanceAccuracy">-</strong></div>
         </div>
         <div class="attendance-actions">
-          <button type="button" class="btn secondary" onclick="attendanceCheckLocation()">Periksa Lokasi GPS</button>
           <button type="button" class="btn" id="attendanceSubmit" onclick="attendanceSubmit()" disabled>Absen Masuk</button>
         </div>
         <p class="muted" id="attendanceHelp" style="line-height:1.6">Aktifkan kamera, ambil selfie, lalu verifikasi GPS. Absensi hanya dapat dikirim jika berada dalam radius kantor yang ditentukan.</p>
@@ -3430,9 +3429,13 @@ function attendanceExportCSV(){
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='rekap-absensi-'+attendanceToday()+'.csv';a.click();URL.revokeObjectURL(url);
 }
 async function attendanceInit(){
- if(!currentUser)return;
- await attendanceLoadOffice();
- await attendanceLoadRecords();
+  if(!currentUser)return;
+  await attendanceLoadOffice();
+  await attendanceLoadRecords();
+  // Verifikasi lokasi berjalan otomatis setiap kali menu Absensi dibuka.
+  const gpsStatus=document.getElementById('attendanceGpsStatus');
+  if(gpsStatus)gpsStatus.textContent='Memeriksa lokasi GPS secara otomatis...';
+  await attendanceCheckLocation();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')attendanceStopCamera()});
 
