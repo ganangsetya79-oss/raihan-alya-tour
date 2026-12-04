@@ -2419,7 +2419,7 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Riwayat Absensi</h2><div class="attendance-actions" style="margin:0"><button class="btn secondary small-btn" onclick="attendanceLoadRecords()">Refresh</button><button class="btn secondary small-btn" onclick="attendanceExportCSV()">Export Excel/CSV</button></div></div>
-    <div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Tanggal</th><th>Nama</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lokasi Masuk</th><th>Lokasi Pulang</th><th>Status</th></tr></thead><tbody id="attendanceRecordsBody"><tr><td colspan="7">Memuat riwayat...</td></tr></tbody></table></div>
+    <div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Tanggal</th><th>Nama</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lokasi Masuk</th><th>Lokasi Pulang</th><th>Foto Bukti</th><th>Status</th></tr></thead><tbody id="attendanceRecordsBody"><tr><td colspan="7">Memuat riwayat...</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -3487,7 +3487,31 @@ async function attendanceLoadRecords(){
  attendanceUpdateTodayUI();
  if(!body)return;
  const adminActions=isAdmin;
-  body.innerHTML=attendanceRecords.length?attendanceRecords.map(r=>'<tr><td>'+attendanceFmtDate(r.work_date)+'</td><td>'+attendanceEsc(r.user_name||'-')+'</td><td>'+attendanceFmtTime(r.check_in_at)+'</td><td>'+attendanceFmtTime(r.check_out_at)+'</td><td>'+(r.distance_in_m!=null?r.distance_in_m+' m':'-')+'</td><td>'+(r.distance_out_m!=null?r.distance_out_m+' m':'-')+'</td><td><span class="badge '+(r.check_out_at?'paid':'unpaid')+'">'+(r.check_out_at?'Lengkap':'Belum pulang')+'</span>'+(adminActions?'<div class="attendance-actions" style="margin-top:7px"><button type="button" class="btn secondary small-btn" data-id="'+attendanceEsc(r.id)+'" onclick="attendanceAdminEdit(this.dataset.id)">Sunting</button><button type="button" class="btn danger small-btn" data-id="'+attendanceEsc(r.id)+'" onclick="attendanceAdminDelete(this.dataset.id)">Hapus</button></div>':'')+'</td></tr>').join(''):'<tr><td colspan="7">Belum ada riwayat absensi.</td></tr>';
+  body.innerHTML=attendanceRecords.length?attendanceRecords.map(r=>'<tr><td>'+attendanceFmtDate(r.work_date)+'</td><td>'+attendanceEsc(r.user_name||'-')+'</td><td>'+attendanceFmtTime(r.check_in_at)+'</td><td>'+attendanceFmtTime(r.check_out_at)+'</td><td>'+(r.distance_in_m!=null?r.distance_in_m+' m':'-')+'</td><td>'+(r.distance_out_m!=null?r.distance_out_m+' m':'-')+'</td><td><div class="attendance-actions" style="margin:0"><button type="button" class="btn secondary small-btn" data-id="'+attendanceEsc(r.id)+'" data-kind="in" onclick="attendanceViewPhoto(this.dataset.id,this.dataset.kind)" '+(r.photo_in_path?'':'disabled')+'>Foto Masuk</button><button type="button" class="btn secondary small-btn" data-id="'+attendanceEsc(r.id)+'" data-kind="out" onclick="attendanceViewPhoto(this.dataset.id,this.dataset.kind)" '+(r.photo_out_path?'':'disabled')+'>Foto Pulang</button></div></td><td><span class="badge '+(r.check_out_at?'paid':'unpaid')+'">'+(r.check_out_at?'Lengkap':'Belum pulang')+'</span>'+(adminActions?'<div class="attendance-actions" style="margin-top:7px"><button type="button" class="btn secondary small-btn" data-id="'+attendanceEsc(r.id)+'" onclick="attendanceAdminEdit(this.dataset.id)">Sunting</button><button type="button" class="btn danger small-btn" data-id="'+attendanceEsc(r.id)+'" onclick="attendanceAdminDelete(this.dataset.id)">Hapus</button></div>':'')+'</td></tr>').join(''):'<tr><td colspan="8">Belum ada riwayat absensi.</td></tr>';
+}
+async function attendanceViewPhoto(id,kind){
+ const row=attendanceRecords.find(x=>String(x.id)===String(id));if(!row)return;
+ const path=kind==='out'?row.photo_out_path:row.photo_in_path;
+ if(!path){attendanceNotice('Foto untuk absensi ini tidak tersedia.','error');return}
+ try{
+  const {data,error}=await sb.storage.from('attendance-photos').createSignedUrl(path,3600);
+  if(error)throw error;
+  if(!data?.signedUrl)throw new Error('URL foto tidak berhasil dibuat.');
+  let modal=document.getElementById('attendancePhotoViewer');
+  if(!modal){
+   modal=document.createElement('div');modal.id='attendancePhotoViewer';
+   modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px';
+   modal.innerHTML='<div style="position:relative;max-width:94vw;max-height:92vh;background:#fff;border-radius:14px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)"><button type="button" onclick="attendanceClosePhoto()" style="position:absolute;right:18px;top:18px;z-index:2;border:0;border-radius:50%;width:38px;height:38px;background:#173f35;color:#fff;font-size:22px">×</button><div id="attendancePhotoCaption" style="font-weight:700;color:#173f35;margin:4px 48px 10px 4px"></div><img id="attendancePhotoImage" alt="Bukti foto absensi" style="display:block;max-width:calc(94vw - 48px);max-height:78vh;object-fit:contain;border-radius:8px"></div>';
+   modal.addEventListener('click',e=>{if(e.target===modal)attendanceClosePhoto()});document.body.appendChild(modal);
+  }
+  document.getElementById('attendancePhotoCaption').textContent=(row.user_name||'Karyawan')+' • '+(kind==='out'?'Foto Pulang':'Foto Masuk')+' • '+attendanceFmtDate(row.work_date);
+  const img=document.getElementById('attendancePhotoImage');img.src=data.signedUrl;
+  modal.style.display='flex';
+ }catch(e){console.error(e);attendanceNotice('Foto tidak dapat dibuka: '+(e.message||'Periksa izin Storage Supabase'),'error')}
+}
+function attendanceClosePhoto(){
+ const modal=document.getElementById('attendancePhotoViewer');if(modal)modal.style.display='none';
+ const img=document.getElementById('attendancePhotoImage');if(img)img.removeAttribute('src');
 }
 async function attendanceAdminEdit(id){
  if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat menyunting seluruh data absensi.','error');return}
