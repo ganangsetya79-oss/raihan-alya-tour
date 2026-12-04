@@ -997,8 +997,7 @@ img,svg,video,canvas{max-width:100%}
   .dashboard-filter-heading strong{font-size:14px!important;line-height:1.35!important;white-space:normal!important}
   .dashboard-filter-heading small{font-size:11px!important;line-height:1.4!important;white-space:normal!important}
   .dashboard-filter-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;flex:none!important;align-items:stretch!important}
-  .dashboard-filter-field,.dashboard-filter-departure{width:100%!important;min-width:0!important;flex:none!important}
-  .dashboard-filter-field label{font-size:12px!important;margin-bottom:5px!important}
+  .dashboard-filter-field,.dashboard-filter-departure{width:100%!important;min-width:0!important;flex:none!important}  .dashboard-filter-field label{font-size:12px!important;margin-bottom:5px!important}
   .dashboard-filter-field select{height:44px!important;min-height:44px!important;font-size:14px!important;padding:10px 12px!important}
   .dashboard-filter-reset{width:100%!important;height:40px!important;grid-column:auto!important;font-size:13px!important}
   #dashboard>.cards{grid-template-columns:minmax(0,1fr)!important}
@@ -1642,6 +1641,23 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
 #dashboard .dashboard-running-item strong{color:#087c62!important}
 #dashboard .dashboard-running-dot{background:#e59a27!important;box-shadow:0 0 0 3px rgba(229,154,39,.15)!important}
 </style>
+
+<style id="attendance-module-style">
+.attendance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:16px}
+.attendance-camera{width:100%;aspect-ratio:4/3;background:#142b25;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#dce9e5}
+.attendance-camera video,.attendance-camera img{width:100%;height:100%;object-fit:cover}
+.attendance-camera video{transform:scaleX(-1)}
+.attendance-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:#f2f6f4;color:#40554d;font-size:12px}
+.attendance-status.ok{background:#e7f7ef;color:#176b45}.attendance-status.bad{background:#fff0e9;color:#a34824}
+.attendance-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.attendance-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.attendance-meta>div{padding:11px;border:1px solid #e4ebe8;border-radius:9px;background:#fbfdfc}
+.attendance-meta small{display:block;color:#7b8783;font-size:10px;margin-bottom:4px}.attendance-meta strong{font-size:13px;color:#23483d}
+.attendance-table-wrap{overflow:auto}.attendance-table{min-width:850px}
+.attendance-setting{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:800px){.attendance-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.attendance-meta,.attendance-setting{grid-template-columns:1fr}.attendance-actions .btn{flex:1}}
+</style>
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
@@ -1980,8 +1996,7 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
       <button type="button" class="btn secondary" onclick="setUangMasukPeriod('today')">Hari Ini</button>
       <button type="button" class="btn secondary" onclick="setUangMasukPeriod('week')">7 Hari</button>
       <button type="button" class="btn secondary" onclick="setUangMasukPeriod('month')">Bulan Ini</button>
-      <button type="button" class="btn secondary" onclick="setUangMasukPeriod('30days')">30 Hari</button>
-    </div>
+      <button type="button" class="btn secondary" onclick="setUangMasukPeriod('30days')">30 Hari</button>    </div>
     <p class="muted" id="uangMasukPeriodText" style="margin-top:10px">Menampilkan seluruh transaksi pembayaran.</p>
   </div>
 
@@ -2308,6 +2323,62 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
   <div class="panel" id="reportSummary"></div>
   <div class="panel" id="reportTablePanel"><div class="table-wrap"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div></div>
 </section>
+
+<section id="absensi" class="hidden">
+  <div class="top"><div><h1>Absensi Karyawan</h1><div class="muted">Presensi dengan foto kamera langsung dan verifikasi lokasi kantor</div></div></div>
+  <div id="attendanceNotice"></div>
+  <div class="panel">
+    <div class="panel-head"><h2>Presensi Hari Ini</h2><span class="badge" id="attendanceTodayLabel"></span></div>
+    <div class="attendance-meta" style="margin-bottom:14px">
+      <div><small>Nama karyawan</small><strong id="attendanceEmployeeName">-</strong></div>
+      <div><small>Status hari ini</small><strong id="attendanceTodayStatus">Belum absen</strong></div>
+      <div><small>Jam masuk</small><strong id="attendanceCheckInTime">-</strong></div>
+      <div><small>Jam pulang</small><strong id="attendanceCheckOutTime">-</strong></div>
+    </div>
+    <div class="attendance-grid">
+      <div>
+        <div class="attendance-camera" id="attendanceCameraBox"><span>Kamera belum diaktifkan</span></div>
+        <div class="attendance-actions">
+          <button type="button" class="btn" id="attendanceStartCamera" onclick="attendanceStartCamera()">Aktifkan Kamera</button>
+          <button type="button" class="btn secondary" id="attendanceCapture" onclick="attendanceCapturePhoto()" disabled>Ambil Foto Selfie</button>
+          <button type="button" class="btn secondary" id="attendanceRetake" onclick="attendanceRetakePhoto()" style="display:none">Ulangi Foto</button>
+        </div>
+        <div class="muted" style="margin-top:8px">Foto harus diambil langsung melalui kamera. Foto dari galeri tidak digunakan.</div>
+      </div>
+      <div>
+        <div class="attendance-status" id="attendanceGpsStatus">Lokasi belum diperiksa</div>
+        <div class="attendance-meta" style="margin-top:10px">
+          <div><small>Jarak dari kantor</small><strong id="attendanceDistance">-</strong></div>
+          <div><small>Akurasi GPS</small><strong id="attendanceAccuracy">-</strong></div>
+        </div>
+        <div class="attendance-actions">
+          <button type="button" class="btn secondary" onclick="attendanceCheckLocation()">Periksa Lokasi GPS</button>
+          <button type="button" class="btn" id="attendanceSubmit" onclick="attendanceSubmit()" disabled>Absen Masuk</button>
+        </div>
+        <p class="muted" id="attendanceHelp" style="line-height:1.6">Aktifkan kamera, ambil selfie, lalu verifikasi GPS. Absensi hanya dapat dikirim jika berada dalam radius kantor yang ditentukan.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="attendanceAdminSettings" style="display:none">
+    <div class="panel-head"><h2>Pengaturan Titik Kantor</h2><span class="badge">Admin</span></div>
+    <p class="muted">Buka fitur ini saat perangkat berada di kantor PT Raihan Alya Tour, lalu simpan koordinat GPS kantor.</p>
+    <div class="attendance-setting">
+      <div><label class="muted">Latitude kantor</label><input id="attendanceOfficeLat" type="number" step="any" placeholder="Koordinat latitude"></div>
+      <div><label class="muted">Longitude kantor</label><input id="attendanceOfficeLon" type="number" step="any" placeholder="Koordinat longitude"></div>
+      <div><label class="muted">Radius absensi (meter)</label><input id="attendanceOfficeRadius" type="number" min="10" max="500" value="50"></div>
+      <div><label class="muted">Alamat kantor</label><input id="attendanceOfficeAddress" value="PT Raihan Alya Tour, Jl. Seth Adji No. 7, Palangka Raya"></div>
+    </div>
+    <div class="attendance-actions">
+      <button type="button" class="btn secondary" onclick="attendanceUseCurrentAsOffice()">Ambil Titik GPS Saat Ini</button>
+      <button type="button" class="btn" onclick="attendanceSaveOffice()">Simpan Titik Kantor</button>
+    </div>
+    <div class="muted" id="attendanceOfficeInfo" style="margin-top:8px"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Riwayat Absensi</h2><div class="attendance-actions" style="margin:0"><button class="btn secondary small-btn" onclick="attendanceLoadRecords()">Refresh</button><button class="btn secondary small-btn" onclick="attendanceExportCSV()">Export Excel/CSV</button></div></div>
+    <div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Tanggal</th><th>Nama</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lokasi Masuk</th><th>Lokasi Pulang</th><th>Status</th></tr></thead><tbody id="attendanceRecordsBody"><tr><td colspan="7">Memuat riwayat...</td></tr></tbody></table></div>
+  </div>
+</section>
 </main>
 </div>
 
@@ -2391,7 +2462,7 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
       <div class="access-permission-row"><label><input type="checkbox" value="perlengkapan"> Perlengkapan</label><select data-module="perlengkapan" aria-label="Izin Perlengkapan"><option value="view">Hanya lihat</option><option value="edit">Lihat dan edit</option><option value="delete">Edit dan hapus</option></select></div>
       <div class="access-permission-row"><label><input type="checkbox" value="roomlist"> Room List</label><select data-module="roomlist" aria-label="Izin Room List"><option value="view">Hanya lihat</option><option value="edit">Lihat dan edit</option><option value="delete">Edit dan hapus</option></select></div>
       <div class="access-permission-row"><label><input type="checkbox" value="keberangkatan"> Keberangkatan</label><select data-module="keberangkatan" aria-label="Izin Keberangkatan"><option value="view">Hanya lihat</option><option value="edit">Lihat dan edit</option><option value="delete">Edit dan hapus</option></select></div>
-      <div class="access-permission-row"><label><input type="checkbox" value="laporan"> Laporan</label><select data-module="laporan" aria-label="Izin Laporan"><option value="view">Hanya lihat</option><option value="edit">Lihat dan edit</option><option value="delete">Edit dan hapus</option></select></div>
+      <div class="access-permission-row"><label><input type="checkbox" value="laporan"> Laporan</label><select data-module="laporan" aria-label="Izin Laporan"><option value="view">Hanya lihat</option><option value="edit">Lihat dan edit</option><option value="delete">Edit dan hapus</option></select></div>\n      <div class="access-permission-row"><label><input type="checkbox" value="absensi"> Absensi</label><select data-module="absensi" aria-label="Izin Absensi"><option value="view">Hanya lihat</option><option value="edit">Lihat dan absen</option><option value="delete">Kelola dan hapus</option></select></div>
     </div></div>
     <div class="actions full"><button type="button" class="btn secondary" onclick="closeAccessForm()">Batal</button><button class="btn">Simpan Akses</button></div>
   </form>
@@ -2640,7 +2711,7 @@ document.addEventListener('submit',e=>{
   if(document.getElementById('mainApp')?.contains(form)){const module=activePermissionModule(form);if(!(module?canEditModule(module):canEditData())){e.preventDefault();e.stopImmediatePropagation();notice('Akun ini hanya memiliki akses lihat pada modul ini.','error');}}
 },true);
 function applyAccessNavigation(){
-  const map=['dashboard','jamaah','complimentary','paket','pembayaran','uangmasuk','pengeluaran','dokumen','perlengkapan','roomlist','keberangkatan','laporan'];
+  const map=['dashboard','jamaah','complimentary','paket','pembayaran','uangmasuk','pengeluaran','dokumen','perlengkapan','roomlist','keberangkatan','laporan','absensi'];
   document.querySelectorAll('.nav button').forEach((btn,i)=>{if(map[i])btn.style.display=canAccess(map[i])?'flex':'none'});
 }
 async function onlineLogin(){
@@ -2834,11 +2905,12 @@ function show(id,btn){
   if(window.innerWidth<=768)toggleMobileNav(false);
   renderSyncedVisibleSection();
   if(id==='pengeluaran')refreshSharedExpenses({silent:true});
+  if(id==='absensi')attendanceInit();
 }
 function openAdminMenu(){document.getElementById('adminMenu').classList.add('show')}
 function closeAdminMenu(){document.getElementById('adminMenu').classList.remove('show')}
-const ACCESS_MODULES=['dashboard','jamaah','complimentary','paket','pembayaran','uangmasuk','pengeluaran','dokumen','perlengkapan','roomlist','keberangkatan','laporan'];
-const ACCESS_LABELS={dashboard:'Dashboard',jamaah:'Data Jamaah',complimentary:'Complimentary',paket:'Kelola Paket',pembayaran:'Pembayaran',uangmasuk:'Uang Masuk',pengeluaran:'Pengeluaran',dokumen:'Dokumen',perlengkapan:'Perlengkapan',keberangkatan:'Keberangkatan',laporan:'Laporan',roomlist:'Room List'};
+const ACCESS_MODULES=['dashboard','jamaah','complimentary','paket','pembayaran','uangmasuk','pengeluaran','dokumen','perlengkapan','roomlist','keberangkatan','laporan','absensi'];
+const ACCESS_LABELS={dashboard:'Dashboard',jamaah:'Data Jamaah',complimentary:'Complimentary',paket:'Kelola Paket',pembayaran:'Pembayaran',uangmasuk:'Uang Masuk',pengeluaran:'Pengeluaran',dokumen:'Dokumen',perlengkapan:'Perlengkapan',keberangkatan:'Keberangkatan',laporan:'Laporan',roomlist:'Room List',absensi:'Absensi'};
 const ACCESS_SPECIAL={readOnly:'__read_only',canDelete:'__can_delete',configured:'__data_permissions_configured'};
 async function loadMyProfile(){
   if(!currentUser)return;
@@ -2923,8 +2995,7 @@ window.saveMyProfile=async function(){
         ? '<img src="'+esc(photoUrl)+'" alt="Foto profil" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path></svg>';
     }
-    window.currentProfile={...(window.currentProfile||{}),...payload,...(savedProfile||{})};
-    closeMyProfile();
+    window.currentProfile={...(window.currentProfile||{}),...payload,...(savedProfile||{})};    closeMyProfile();
     await loadMyProfile();
     notice('Profil berhasil diperbarui');
   }catch(err){
@@ -2952,7 +3023,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 function defaultPermissions(role){
   if(role==='admin')return [...ACCESS_MODULES];
   if(role==='finance')return ['dashboard','pembayaran','uangmasuk','pengeluaran','laporan'];
-  if(role==='operator')return ['dashboard','jamaah','dokumen','perlengkapan','keberangkatan'];
+  if(role==='operator')return ['dashboard','jamaah','dokumen','perlengkapan','keberangkatan','absensi'];
   return ['dashboard'];
 }
 
@@ -3157,7 +3228,177 @@ function printUangMasuk(){
   }).join('');
   w.document.write(`<!doctype html><html><head><title>Rekap Uang Masuk - Raihan Alya Tour</title><style>
   body{font-family:Arial,sans-serif;margin:30px;color:#222}h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 14px;font-size:15px}p{margin:4px 0 16px;color:#555}.summary{padding:12px;border:1px solid #ddd;margin:15px 0;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#f3f3f3}@media print{button{display:none}}
-  </style></head><body><h1>RAIHAN ALYA TOUR</h1><h2>Melayani dengan Sepenuh Hati</h2><p>Rekap Uang Masuk${start||end?' | '+(start?formatDate(start):'Awal')+' s/d '+(end?formatDate(end):'Sekarang'):''}</p><div class="summary">Total Uang Masuk: ${money(total)} &nbsp; | &nbsp; Jumlah Transaksi: ${rows.length}</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Invoice</th><th>Jamaah</th><th>Nominal</th><th>Metode</th><th>Bank</th><th>Keterangan</th></tr></thead><tbody>${body||'<tr><td colspan="8">Tidak ada transaksi.</td></tr>'}</tbody></table>\x3Cscript>window.onload=()=>window.print()<\/script></body></html>`);
+  </style></head><body><h1>RAIHAN ALYA TOUR</h1><h2>Melayani dengan Sepenuh Hati</h2><p>Rekap Uang Masuk${start||end?' | '+(start?formatDate(start):'Awal')+' s/d '+(end?formatDate(end):'Sekarang'):''}</p><div class="summary">Total Uang Masuk: ${money(total)} &nbsp; | &nbsp; Jumlah Transaksi: ${rows.length}</div><table><thead><tr><th>No</th><th>Tanggal</th><th>Invoice</th><th>Jamaah</th><th>Nominal</th><th>Metode</th><th>Bank</th><th>Keterangan</th></tr></thead><tbody>${body||'<tr><td colspan="8">Tidak ada transaksi.</td></tr>'}</tbody></table>\x3Cscript>window.onload=()=>window.print()<\/script>
+<script id="attendance-module-script">
+const ATTENDANCE_RADIUS_DEFAULT=50;
+let attendanceOffice=null,attendanceCameraStream=null,attendancePhotoBlob=null,attendanceGps=null,attendanceRecords=[];
+let attendanceTodayRecord=null,attendancePhotoPreviewUrl=null;
+const attendanceToday=()=>new Date().toLocaleDateString('en-CA');
+const attendanceFmtTime=v=>v?new Date(v).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'-';
+const attendanceFmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const attendanceEsc=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function attendanceNotice(message,type='ok'){const el=document.getElementById('attendanceNotice');if(el)el.innerHTML='<div class="notice '+(type==='error'?'error':'ok')+'">'+attendanceEsc(message)+'</div>'}
+function attendanceDistanceMeters(a,b,c,d){const R=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b),h=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function attendanceGetPosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Browser tidak mendukung GPS.'));
+  navigator.geolocation.getCurrentPosition(resolve,e=>reject(new Error(({1:'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini.',2:'Lokasi tidak dapat ditemukan. Coba lagi di area terbuka.',3:'Waktu pencarian GPS habis. Coba lagi.'})[e.code]||e.message)),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+ });
+}
+async function attendanceLoadOffice(){
+ const {data,error}=await sb.from('attendance_settings').select('*').eq('id',1).maybeSingle();
+ if(error){console.warn('Pengaturan absensi belum tersedia:',error.message);attendanceOffice=null;return}
+ attendanceOffice=data||null;
+ const admin=document.getElementById('attendanceAdminSettings');
+ if(admin)admin.style.display=currentAccess?.role==='admin'?'block':'none';
+ if(data){
+  const lat=document.getElementById('attendanceOfficeLat'),lon=document.getElementById('attendanceOfficeLon'),rad=document.getElementById('attendanceOfficeRadius'),addr=document.getElementById('attendanceOfficeAddress');
+  if(lat)lat.value=data.latitude;if(lon)lon.value=data.longitude;if(rad)rad.value=data.radius_m||ATTENDANCE_RADIUS_DEFAULT;if(addr)addr.value=data.address||'';
+  const info=document.getElementById('attendanceOfficeInfo');if(info)info.textContent='Titik kantor tersimpan • Radius '+(data.radius_m||50)+' meter • '+(data.address||'');
+ }else{
+  const info=document.getElementById('attendanceOfficeInfo');if(info)info.textContent='Titik kantor belum disetel. Admin harus menyimpannya saat berada di kantor.';
+ }
+}
+async function attendanceStartCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera membutuhkan HTTPS dan browser yang mendukung akses kamera.');
+  attendanceStopCamera();
+  attendancePhotoBlob=null;
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+  attendanceCameraStream=stream;
+  const box=document.getElementById('attendanceCameraBox');
+  box.innerHTML='<video id="attendanceVideo" autoplay playsinline muted></video>';
+  const video=document.getElementById('attendanceVideo');video.srcObject=stream;await video.play();
+  document.getElementById('attendanceCapture').disabled=false;
+  document.getElementById('attendanceRetake').style.display='none';
+  attendanceUpdateSubmitState();
+ }catch(e){attendanceNotice('Kamera tidak dapat diakses: '+e.message,'error')}
+}
+function attendanceStopCamera(){if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null}}
+function attendanceCapturePhoto(){
+ const video=document.getElementById('attendanceVideo');if(!video||!video.videoWidth){attendanceNotice('Kamera belum siap.','error');return}
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ const ctx=canvas.getContext('2d');ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0);
+ canvas.toBlob(blob=>{
+  if(!blob){attendanceNotice('Gagal mengambil foto.','error');return}
+  attendancePhotoBlob=blob;attendanceStopCamera();
+  if(attendancePhotoPreviewUrl)URL.revokeObjectURL(attendancePhotoPreviewUrl);
+  attendancePhotoPreviewUrl=URL.createObjectURL(blob);
+  document.getElementById('attendanceCameraBox').innerHTML='<img alt="Foto selfie absensi" src="'+attendancePhotoPreviewUrl+'">';
+  document.getElementById('attendanceCapture').disabled=true;
+  document.getElementById('attendanceRetake').style.display='inline-block';
+  attendanceUpdateSubmitState();
+ },'image/jpeg',.82);
+}
+function attendanceRetakePhoto(){attendancePhotoBlob=null;attendanceStartCamera()}
+async function attendanceCheckLocation(){
+ const status=document.getElementById('attendanceGpsStatus');status.textContent='Sedang mengambil lokasi GPS...';status.className='attendance-status';
+ try{
+  if(!attendanceOffice||attendanceOffice.latitude==null||attendanceOffice.longitude==null)throw new Error('Titik kantor belum disetel oleh admin.');
+  const pos=await attendanceGetPosition(),lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=pos.coords.accuracy;
+  const distance=attendanceDistanceMeters(lat,lon,Number(attendanceOffice.latitude),Number(attendanceOffice.longitude));
+  attendanceGps={latitude:lat,longitude:lon,accuracy,distance,checkedAt:new Date().toISOString()};
+  document.getElementById('attendanceDistance').textContent=Math.round(distance)+' meter';
+  document.getElementById('attendanceAccuracy').textContent='±'+Math.round(accuracy)+' meter';
+  const radius=Number(attendanceOffice.radius_m)||ATTENDANCE_RADIUS_DEFAULT;
+  const ok=distance<=radius&&accuracy<=100;
+  status.textContent=ok?'Lokasi sesuai radius kantor':'Di luar radius atau akurasi GPS kurang baik';
+  status.className='attendance-status '+(ok?'ok':'bad');
+  attendanceUpdateSubmitState();
+  if(!ok)attendanceNotice(distance>radius?'Absensi ditolak: Anda berada di luar radius '+radius+' meter.':'Akurasi GPS terlalu rendah. Coba periksa lokasi di area terbuka.','error');
+ }catch(e){attendanceGps=null;status.textContent=e.message;status.className='attendance-status bad';attendanceUpdateSubmitState();attendanceNotice(e.message,'error')}
+}
+function attendanceUpdateSubmitState(){
+ const btn=document.getElementById('attendanceSubmit');if(!btn)return;
+ const hasIn=!!attendanceTodayRecord?.check_in_at,hasOut=!!attendanceTodayRecord?.check_out_at;
+ btn.textContent=hasIn?'Absen Pulang':'Absen Masuk';
+ btn.disabled=!!hasOut||!attendancePhotoBlob||!attendanceGps||attendanceGps.distance>(Number(attendanceOffice?.radius_m)||ATTENDANCE_RADIUS_DEFAULT)||attendanceGps.accuracy>100;
+ if(hasOut)btn.textContent='Absensi Hari Ini Selesai';
+}
+async function attendanceUploadPhoto(blob,kind){
+ const path=currentUser.id+'/'+attendanceToday()+'/'+kind+'-'+Date.now()+'.jpg';
+ const {error}=await sb.storage.from('attendance-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+ if(error)throw error;
+ return path;
+}
+async function attendanceSubmit(){
+ const btn=document.getElementById('attendanceSubmit');if(btn.disabled)return;
+ if(!attendancePhotoBlob||!attendanceGps){attendanceNotice('Foto selfie dan verifikasi GPS wajib dilakukan.','error');return}
+ if(!attendanceOffice){attendanceNotice('Titik kantor belum disetel. Hubungi admin.','error');return}
+ btn.disabled=true;btn.textContent='Menyimpan...';
+ try{
+  const isCheckout=!!attendanceTodayRecord?.check_in_at;
+  const kind=isCheckout?'out':'in';
+  const photoPath=await attendanceUploadPhoto(attendancePhotoBlob,kind);
+  const stamp=new Date().toISOString();
+  const patch=isCheckout?{
+    check_out_at:stamp,photo_out_path:photoPath,latitude_out:attendanceGps.latitude,longitude_out:attendanceGps.longitude,accuracy_out:attendanceGps.accuracy,distance_out_m:Math.round(attendanceGps.distance)
+  }:{
+    user_id:currentUser.id,user_name:document.getElementById('attendanceEmployeeName').textContent||currentUser.email,
+    work_date:attendanceToday(),check_in_at:stamp,photo_in_path:photoPath,
+    latitude_in:attendanceGps.latitude,longitude_in:attendanceGps.longitude,accuracy_in:attendanceGps.accuracy,distance_in_m:Math.round(attendanceGps.distance)
+  };
+  const q=isCheckout?await sb.from('attendance_records').update(patch).eq('id',attendanceTodayRecord.id).select().single():
+    await sb.from('attendance_records').insert(patch).select().single();
+  if(q.error)throw q.error;
+  attendanceTodayRecord=q.data;attendancePhotoBlob=null;attendanceGps=null;
+  attendanceStopCamera();attendanceUpdateTodayUI();await attendanceLoadRecords();
+  attendanceNotice(isCheckout?'Absen pulang berhasil disimpan.':'Absen masuk berhasil disimpan.');
+  document.getElementById('attendanceCameraBox').innerHTML='<span>Foto berhasil disimpan</span>';
+  document.getElementById('attendanceGpsStatus').textContent='Lokasi sudah tersimpan';
+  document.getElementById('attendanceDistance').textContent='-';document.getElementById('attendanceAccuracy').textContent='-';
+ }catch(e){console.error(e);attendanceNotice('Gagal menyimpan absensi: '+(e.message||'Kesalahan database/storage'),'error')}
+ finally{btn.disabled=false;attendanceUpdateSubmitState()}
+}
+function attendanceUpdateTodayUI(){
+ const row=attendanceTodayRecord;
+ document.getElementById('attendanceTodayLabel').textContent=attendanceFmtDate(attendanceToday());
+ document.getElementById('attendanceEmployeeName').textContent=currentUser?.user_metadata?.full_name||currentUser?.email||'Karyawan';
+ document.getElementById('attendanceTodayStatus').textContent=!row?'Belum absen':row.check_out_at?'Sudah absen masuk & pulang':'Sudah absen masuk';
+ document.getElementById('attendanceCheckInTime').textContent=attendanceFmtTime(row?.check_in_at);
+ document.getElementById('attendanceCheckOutTime').textContent=attendanceFmtTime(row?.check_out_at);
+ attendanceUpdateSubmitState();
+}
+async function attendanceLoadRecords(){
+ if(!currentUser)return;
+ const body=document.getElementById('attendanceRecordsBody');if(body)body.innerHTML='<tr><td colspan="7">Memuat riwayat...</td></tr>';
+ const isAdmin=currentAccess?.role==='admin';
+ let q=sb.from('attendance_records').select('*').order('work_date',{ascending:false}).order('check_in_at',{ascending:false}).limit(300);
+ if(!isAdmin)q=q.eq('user_id',currentUser.id);
+ const {data,error}=await q;
+ if(error){if(body)body.innerHTML='<tr><td colspan="7">Gagal memuat: '+attendanceEsc(error.message)+'</td></tr>';return}
+ attendanceRecords=data||[];
+ attendanceTodayRecord=attendanceRecords.find(x=>x.work_date===attendanceToday()&&x.user_id===currentUser.id)||null;
+ attendanceUpdateTodayUI();
+ if(!body)return;
+ body.innerHTML=attendanceRecords.length?attendanceRecords.map(r=>'<tr><td>'+attendanceFmtDate(r.work_date)+'</td><td>'+attendanceEsc(r.user_name||'-')+'</td><td>'+attendanceFmtTime(r.check_in_at)+'</td><td>'+attendanceFmtTime(r.check_out_at)+'</td><td>'+(r.distance_in_m!=null?r.distance_in_m+' m':'-')+'</td><td>'+(r.distance_out_m!=null?r.distance_out_m+' m':'-')+'</td><td><span class="badge '+(r.check_out_at?'paid':'unpaid')+'">'+(r.check_out_at?'Lengkap':'Belum pulang')+'</span></td></tr>').join(''):'<tr><td colspan="7">Belum ada riwayat absensi.</td></tr>';
+}
+async function attendanceUseCurrentAsOffice(){
+ if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat mengatur titik kantor.','error');return}
+ try{const p=await attendanceGetPosition();document.getElementById('attendanceOfficeLat').value=p.coords.latitude.toFixed(7);document.getElementById('attendanceOfficeLon').value=p.coords.longitude.toFixed(7);attendanceNotice('Koordinat berhasil diambil. Pastikan perangkat sedang berada tepat di kantor.')}catch(e){attendanceNotice(e.message,'error')}
+}
+async function attendanceSaveOffice(){
+ if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat mengatur titik kantor.','error');return}
+ const latitude=Number(document.getElementById('attendanceOfficeLat').value),longitude=Number(document.getElementById('attendanceOfficeLon').value),radius_m=Number(document.getElementById('attendanceOfficeRadius').value)||50,address=document.getElementById('attendanceOfficeAddress').value.trim();
+ if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180||radius_m<10||radius_m>500){attendanceNotice('Koordinat atau radius tidak valid.','error');return}
+ const {data,error}=await sb.from('attendance_settings').upsert({id:1,latitude,longitude,radius_m,address,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'id'}).select().single();
+ if(error){attendanceNotice('Gagal menyimpan titik kantor: '+error.message,'error');return}
+ attendanceOffice=data;document.getElementById('attendanceOfficeInfo').textContent='Titik kantor tersimpan • Radius '+radius_m+' meter • '+address;attendanceNotice('Titik kantor berhasil disimpan.');
+}
+function attendanceExportCSV(){
+ if(!attendanceRecords.length){attendanceNotice('Belum ada data untuk diekspor.','error');return}
+ const rows=[['Tanggal','Nama','Jam Masuk','Jam Pulang','Jarak Masuk (m)','Jarak Pulang (m)','Status'],...attendanceRecords.map(r=>[r.work_date,r.user_name||'',r.check_in_at?new Date(r.check_in_at).toLocaleString('id-ID'):'',r.check_out_at?new Date(r.check_out_at).toLocaleString('id-ID'):'',r.distance_in_m??'',r.distance_out_m??'',r.check_out_at?'Lengkap':'Belum pulang'])];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='rekap-absensi-'+attendanceToday()+'.csv';a.click();URL.revokeObjectURL(url);
+}
+async function attendanceInit(){
+ if(!currentUser)return;
+ await attendanceLoadOffice();
+ await attendanceLoadRecords();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')attendanceStopCamera()});
+</script>
+</body></html>`);
   w.document.close();
 }
 
@@ -3753,8 +3994,7 @@ function reportEquipmentRows(){
   });
 }
 function renderReport(){
-  fillReportFilters();
-  const type=document.getElementById('reportType')?.value||'jamaah';
+  fillReportFilters();  const type=document.getElementById('reportType')?.value||'jamaah';
   const head=document.getElementById('reportHead'), body=document.getElementById('reportBody'), sum=document.getElementById('reportSummary');
   let rows=[], headers=[], html='', title='';
   if(type==='jamaah'){
@@ -4753,8 +4993,7 @@ function filterPaymentJamaahOptions(){
       }
     }
   });
-  flushGroup();
-}
+  flushGroup();}
 function syncPaymentJamaahSearch(){setPaymentSelection(paymentSelectionValue())}
 function clearPaymentJamaahSearch(){
   const input=document.getElementById('paymentJamaahSearch');
@@ -5753,8 +5992,7 @@ async function openDeparture(id){
   document.getElementById('departureDetailSummary').innerHTML=
     `<div class="card"><div class="label">Jamaah</div><div class="num">${rows.length}</div></div>
      <div class="card"><div class="label">Lunas</div><div class="num">${lunas}</div></div>
-     <div class="card"><div class="label">Total Paket</div><div class="num">${rupiah(value)}</div></div>
-     <div class="card"><div class="label">Terbayar</div><div class="num">${rupiah(paid)}</div></div>
+     <div class="card"><div class="label">Total Paket</div><div class="num">${rupiah(value)}</div></div>     <div class="card"><div class="label">Terbayar</div><div class="num">${rupiah(paid)}</div></div>
      <div class="card"><div class="label">Sisa</div><div class="num">${rupiah(remain)}</div></div>`;
   document.getElementById('departureDetailInfo').innerHTML=
     `<b>${esc(d.start_date||'-')}${d.end_date?' s/d '+esc(d.end_date):''}</b> · ${esc(d.airline||'Maskapai belum diisi')} · PNR ${esc(d.pnr||'-')}<br>
