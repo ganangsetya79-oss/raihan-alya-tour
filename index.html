@@ -1691,6 +1691,7 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
     <button onclick="show('roomlist',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-6h8v6"/><path d="M7 10h10"/></svg></span><span class="nav-label">Room List</span></button>
     <button onclick="show('keberangkatan',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 8-2 3-6 2 .7-1 6 6 3.5c1.1.7.9 2.3-.3 2.7l-7.2-1.1-3.3 4.1-1.8-.6 1.6-4.2-5.1-.8z"/></svg></span><span class="nav-label">Keberangkatan</span></button>
     <button onclick="show('absensi',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15h3"/></svg></span><span class="nav-label">Absensi</span></button>
+    <button id="navAttendanceSettings" onclick="show('attendance-settings',this)" style="display:none"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/></svg></span><span class="nav-label">Pengaturan Absensi</span></button>
     <button onclick="show('laporan',this)"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg></span><span class="nav-label">Laporan</span></button>
   </div>
 </aside>
@@ -2359,23 +2360,28 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
       </div>
     </div>
   </div>
-  <div class="panel" id="attendanceAdminSettings" style="display:none">
-    <div class="panel-head"><h2>Pengaturan Titik Kantor</h2><span class="badge">Admin</span></div>
-    <p class="muted">Buka fitur ini saat perangkat berada di kantor PT Raihan Alya Tour, lalu simpan koordinat GPS kantor.</p>
-    <div class="attendance-setting">
-      <div><label class="muted">Latitude kantor</label><input id="attendanceOfficeLat" type="number" step="any" placeholder="Koordinat latitude"></div>
-      <div><label class="muted">Longitude kantor</label><input id="attendanceOfficeLon" type="number" step="any" placeholder="Koordinat longitude"></div>
-      <div><label class="muted">Radius absensi (meter)</label><input id="attendanceOfficeRadius" type="number" min="10" max="500" value="50"></div>
-      <div><label class="muted">Alamat kantor</label><input id="attendanceOfficeAddress" value="PT Raihan Alya Tour, Jl. Seth Adji No. 7, Palangka Raya"></div>
-    </div>
-    <div class="attendance-actions">
-      <button type="button" class="btn secondary" onclick="attendanceUseCurrentAsOffice()">Ambil Titik GPS Saat Ini</button>
-      <button type="button" class="btn" onclick="attendanceSaveOffice()">Simpan Titik Kantor</button>
-    </div>
-    <div class="muted" id="attendanceOfficeInfo" style="margin-top:8px"></div>
-  </div>
   <div class="panel">
-    <div class="panel-head"><h2>Riwayat Absensi</h2><div class="attendance-actions" style="margin:0"><button class="btn secondary small-btn" onclick="attendanceLoadRecords()">Refresh</button><button class="btn secondary small-btn" onclick="attendanceExportCSV()">Export Excel/CSV</button></div></div>
+    <div class="panel-head"><h2>Riwayat Absensi</h2><div class="attendance-actions" style="margin:0"><button class="btn secondary small-btn" onclick="attendanceLoadRecords()">Refresh</button><button class="btn secondary small-btn" onclick="attendanceExportCSV()">Export Excel/CS
+
+<section id="attendance-settings" class="hidden">
+  <div class="top"><div><h1>Pengaturan Absensi</h1><div class="muted">Atur koordinat dan radius lokasi kantor untuk verifikasi kehadiran</div></div></div>
+  <div class="panel" id="attendanceAdminSettings" style="display:none">
+  <div class="panel-head"><h2>Pengaturan Titik Kantor</h2><span class="badge">Admin</span></div>
+  <p class="muted">Buka fitur ini saat perangkat berada di kantor PT Raihan Alya Tour, lalu simpan koordinat GPS kantor.</p>
+  <div class="attendance-setting">
+    <div><label class="muted">Latitude kantor</label><input id="attendanceOfficeLat" type="number" step="any" placeholder="Koordinat latitude"></div>
+    <div><label class="muted">Longitude kantor</label><input id="attendanceOfficeLon" type="number" step="any" placeholder="Koordinat longitude"></div>
+    <div><label class="muted">Radius absensi (meter)</label><input id="attendanceOfficeRadius" type="number" min="10" max="500" value="50"></div>
+    <div><label class="muted">Alamat kantor</label><input id="attendanceOfficeAddress" value="PT Raihan Alya Tour, Jl. Seth Adji No. 7, Palangka Raya"></div>
+  </div>
+  <div class="attendance-actions">
+    <button type="button" class="btn secondary" onclick="attendanceUseCurrentAsOffice()">Ambil Titik GPS Saat Ini</button>
+    <button type="button" class="btn" onclick="attendanceSaveOffice()">Simpan Titik Kantor</button>
+  </div>
+  <div class="muted" id="attendanceOfficeInfo" style="margin-top:8px"></div>
+</div>
+</section>
+V</button></div></div>
     <div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Tanggal</th><th>Nama</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lokasi Masuk</th><th>Lokasi Pulang</th><th>Status</th></tr></thead><tbody id="attendanceRecordsBody"><tr><td colspan="7">Memuat riwayat...</td></tr></tbody></table></div>
   </div>
 </section>
@@ -2896,6 +2902,8 @@ function initSidebar(){
   app.classList.remove('sidebar-collapsed');
 }
 function show(id,btn){
+  const settingsNav=document.getElementById('navAttendanceSettings');if(settingsNav)settingsNav.style.display=currentAccess?.role==='admin'?'':'none';
+  if(id==='attendance-settings' && currentAccess?.role!=='admin'){notice('Hanya Administrator yang dapat mengatur titik kantor.','error');return}
   if(id==='akses' && currentAccess?.role!=='admin'){notice('Hanya Administrator yang dapat mengelola akses pengguna.','error');return}
   if(id!=='akses' && !canAccess(id)){notice('Anda tidak memiliki akses ke modul ini.','error');return}
   document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
