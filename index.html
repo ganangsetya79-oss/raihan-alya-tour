@@ -1663,13 +1663,13 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
 <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="toggleMobileNav(false)" style="display:none"></div>
 
-<div id="onlineLogin" style="position:fixed;inset:0;background:#173f35;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
+<div id="onlineLoginOverlay" style="position:fixed;inset:0;background:#173f35;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
   <div style="background:white;border-radius:14px;padding:28px;width:min(400px,100%)">
     <h2 style="margin-top:0">Raihan Alya Tour</h2>
     <p style="color:#687078;font-size:13px">Login Admin Online</p>
     <input id="loginEmail" type="email" placeholder="Email" style="width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px">
     <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:11px;margin:7px 0;border:1px solid #ddd;border-radius:7px">
-    <button class="btn" style="width:100%;margin-top:8px" onclick="onlineLogin()">Login</button>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="handleOnlineLogin()">Login</button>
     <div id="loginError" style="color:#b84040;font-size:12px;margin-top:10px"></div>
   </div>
 </div>
@@ -2714,7 +2714,7 @@ function applyAccessNavigation(){
   const map=['dashboard','jamaah','complimentary','paket','pembayaran','uangmasuk','pengeluaran','dokumen','perlengkapan','roomlist','keberangkatan','laporan','absensi'];
   document.querySelectorAll('.nav button').forEach((btn,i)=>{if(map[i])btn.style.display=canAccess(map[i])?'flex':'none'});
 }
-async function onlineLogin(){
+async function handleOnlineLogin(){
   const email=document.getElementById('loginEmail').value.trim();
   const password=document.getElementById('loginPassword').value;
   const err=document.getElementById('loginError');
@@ -2729,7 +2729,7 @@ async function startApp(){
   if(!currentUser)return;
   const accessOk=await loadAccessProfile();
   if(!accessOk)return;
-  document.getElementById('onlineLogin').style.display='none';
+  document.getElementById('onlineLoginOverlay').style.display='none';
   document.getElementById('mainApp').style.display='flex';
   applyAccessNavigation();
   enforceDataPermissions();
@@ -3397,7 +3397,7 @@ async function attendanceInit(){
  await attendanceLoadRecords();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')attendanceStopCamera()});
-</script>
+<\/script>
 </body></html>`);
   w.document.close();
 }
