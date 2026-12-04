@@ -1701,6 +1701,20 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
 @media(max-width:800px){.attendance-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.attendance-meta,.attendance-setting{grid-template-columns:1fr}.attendance-actions .btn{flex:1}}
 </style>
+
+<style id="raihan-dashboard-stat-text-readable-final">
+/* Hanya warna teks kartu statistik dashboard; warna kartu tidak diubah */
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .label,
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .num,
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
+  color:#173f35!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .label{font-weight:700!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-main .num{font-weight:800!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{font-weight:700!important}
+</style>
 </head>
 <body>
 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Buka menu" title="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
