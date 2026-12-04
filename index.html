@@ -3455,7 +3455,32 @@ async function attendanceLoadRecords(){
  attendanceTodayRecord=attendanceRecords.find(x=>x.work_date===attendanceToday()&&x.user_id===currentUser.id)||null;
  attendanceUpdateTodayUI();
  if(!body)return;
- body.innerHTML=attendanceRecords.length?attendanceRecords.map(r=>'<tr><td>'+attendanceFmtDate(r.work_date)+'</td><td>'+attendanceEsc(r.user_name||'-')+'</td><td>'+attendanceFmtTime(r.check_in_at)+'</td><td>'+attendanceFmtTime(r.check_out_at)+'</td><td>'+(r.distance_in_m!=null?r.distance_in_m+' m':'-')+'</td><td>'+(r.distance_out_m!=null?r.distance_out_m+' m':'-')+'</td><td><span class="badge '+(r.check_out_at?'paid':'unpaid')+'">'+(r.check_out_at?'Lengkap':'Belum pulang')+'</span></td></tr>').join(''):'<tr><td colspan="7">Belum ada riwayat absensi.</td></tr>';
+ const adminActions=isAdmin;
+ body.innerHTML=attendanceRecords.length?attendanceRecords.map(r=>'<tr><td>'+attendanceFmtDate(r.work_date)+'</td><td>'+attendanceEsc(r.user_name||'-')+'</td><td>'+attendanceFmtTime(r.check_in_at)+'</td><td>'+attendanceFmtTime(r.check_out_at)+'</td><td>'+(r.distance_in_m!=null?r.distance_in_m+' m':'-')+'</td><td>'+(r.distance_out_m!=null?r.distance_out_m+' m':'-')+'</td><td><span class="badge '+(r.check_out_at?'paid':'unpaid')+'">'+(r.check_out_at?'Lengkap':'Belum pulang')+'</span>'+(adminActions?'<div class="attendance-actions" style="margin-top:7px"><button type="button" class="btn secondary small-btn" onclick="attendanceAdminEdit(\\''+attendanceEsc(r.id)+'\\')">Sunting</button><button type="button" class="btn danger small-btn" onclick="attendanceAdminDelete(\\''+attendanceEsc(r.id)+'\\')">Hapus</button></div>':'')+'</td></tr>').join(''):'<tr><td colspan="7">Belum ada riwayat absensi.</td></tr>';
+}
+async function attendanceAdminEdit(id){
+ if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat menyunting seluruh data absensi.','error');return}
+ const row=attendanceRecords.find(x=>String(x.id)===String(id));if(!row)return;
+ const name=prompt('Nama karyawan:',row.user_name||'');if(name===null)return;
+ const date=prompt('Tanggal absensi (YYYY-MM-DD):',row.work_date||'');if(date===null)return;
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){attendanceNotice('Format tanggal harus YYYY-MM-DD.','error');return}
+ const inTime=prompt('Jam masuk (HH:MM), kosongkan jika tidak ada:',row.check_in_at?new Date(row.check_in_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'');if(inTime===null)return;
+ const outTime=prompt('Jam pulang (HH:MM), kosongkan jika belum pulang:',row.check_out_at?new Date(row.check_out_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'');if(outTime===null)return;
+ const validTime=v=>!v||/^([01]\\d|2[0-3]):[0-5]\\d$/.test(v);
+ if(!validTime(inTime)||!validTime(outTime)){attendanceNotice('Format jam harus HH:MM.','error');return}
+ const stamp=v=>v?new Date(date+'T'+v+':00').toISOString():null;
+ const {error}=await sb.from('attendance_records').update({user_name:name.trim()||'Karyawan',work_date:date,check_in_at:stamp(inTime),check_out_at:stamp(outTime)}).eq('id',row.id);
+ if(error){attendanceNotice('Gagal menyunting: '+error.message,'error');return}
+ attendanceNotice('Data absensi berhasil diperbarui.');await attendanceLoadRecords();
+}
+async function attendanceAdminDelete(id){
+ if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat menghapus seluruh data absensi.','error');return}
+ const row=attendanceRecords.find(x=>String(x.id)===String(id));if(!row)return;
+ if(!confirm('Hapus data absensi '+(row.user_name||'karyawan')+' tanggal '+row.work_date+'? Tindakan ini tidak dapat dibatalkan.'))return;
+ const {error}=await sb.from('attendance_records').delete().eq('id',row.id);
+ if(error){attendanceNotice('Gagal menghapus: '+error.message,'error');return}
+ if(attendanceTodayRecord?.id===row.id)attendanceTodayRecord=null;
+ attendanceNotice('Data absensi berhasil dihapus.');await attendanceLoadRecords();
 }
 async function attendanceUseCurrentAsOffice(){
  if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat mengatur titik kantor.','error');return}
