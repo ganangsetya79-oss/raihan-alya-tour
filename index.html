@@ -3532,8 +3532,17 @@ async function attendanceAdminDelete(id){
  if(currentAccess?.role!=='admin'){attendanceNotice('Hanya admin yang dapat menghapus seluruh data absensi.','error');return}
  const row=attendanceRecords.find(x=>String(x.id)===String(id));if(!row)return;
  if(!confirm('Hapus data absensi '+(row.user_name||'karyawan')+' tanggal '+row.work_date+'? Tindakan ini tidak dapat dibatalkan.'))return;
- const {error}=await sb.from('attendance_records').delete().eq('id',row.id);
+ const {data:deletedRows,error}=await sb.from('attendance_records').delete().eq('id',row.id).select('id');
  if(error){attendanceNotice('Gagal menghapus: '+error.message,'error');return}
+ if(!deletedRows||!deletedRows.length){
+  attendanceNotice('Data tidak terhapus. Kemungkinan izin DELETE pada Supabase (RLS) belum diberikan untuk admin. Periksa policy tabel attendance_records.','error');
+  await attendanceLoadRecords();return;
+ }
+ const photoPaths=[row.photo_in_path,row.photo_out_path].filter(Boolean);
+ if(photoPaths.length){
+  const {error:storageError}=await sb.storage.from('attendance-photos').remove(photoPaths);
+  if(storageError)console.warn('Foto absensi masih tersimpan di Storage:',storageError.message);
+ }
  if(attendanceTodayRecord?.id===row.id)attendanceTodayRecord=null;
  attendanceNotice('Data absensi berhasil dihapus.');await attendanceLoadRecords();
 }
