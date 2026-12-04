@@ -3271,6 +3271,20 @@ function printUangMasuk(){
 const ATTENDANCE_RADIUS_DEFAULT=50;
 let attendanceOffice=null,attendanceCameraStream=null,attendancePhotoBlob=null,attendanceGps=null,attendanceRecords=[];
 let attendanceTodayRecord=null,attendancePhotoPreviewUrl=null;
+let attendanceResolvedEmployeeName='Karyawan';
+async function attendanceLoadEmployeeName(){
+ if(!currentUser)return attendanceResolvedEmployeeName;
+ try{
+  const {data,error}=await sb.from('user_profiles').select('nama_lengkap').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  attendanceResolvedEmployeeName=String(data?.nama_lengkap||currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'Karyawan').trim()||'Karyawan';
+ }catch(e){
+  console.warn('Nama profil absensi tidak dapat dimuat:',e);
+  attendanceResolvedEmployeeName=String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'Karyawan').trim()||'Karyawan';
+ }
+ const el=document.getElementById('attendanceEmployeeName');if(el)el.textContent=attendanceResolvedEmployeeName;
+ return attendanceResolvedEmployeeName;
+}
 const attendanceToday=()=>new Date().toLocaleDateString('en-CA');
 const attendanceFmtTime=v=>v?new Date(v).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'-';
 const attendanceFmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
@@ -3404,7 +3418,7 @@ async function attendanceSubmit(){
   const patch=isCheckout?{
     check_out_at:stamp,photo_out_path:photoPath,latitude_out:attendanceGps.latitude,longitude_out:attendanceGps.longitude,accuracy_out:attendanceGps.accuracy,distance_out_m:Math.round(attendanceGps.distance)
   }:{
-    user_id:currentUser.id,user_name:document.getElementById('attendanceEmployeeName').textContent||currentUser.email,
+    user_id:currentUser.id,user_name:attendanceResolvedEmployeeName,
     work_date:attendanceToday(),check_in_at:stamp,photo_in_path:photoPath,
     latitude_in:attendanceGps.latitude,longitude_in:attendanceGps.longitude,accuracy_in:attendanceGps.accuracy,distance_in_m:Math.round(attendanceGps.distance)
   };
@@ -3423,7 +3437,7 @@ async function attendanceSubmit(){
 function attendanceUpdateTodayUI(){
  const row=attendanceTodayRecord;
  document.getElementById('attendanceTodayLabel').textContent=attendanceFmtDate(attendanceToday());
- document.getElementById('attendanceEmployeeName').textContent=currentUser?.user_metadata?.full_name||currentUser?.email||'Karyawan';
+ document.getElementById('attendanceEmployeeName').textContent=attendanceResolvedEmployeeName||'Karyawan';
  document.getElementById('attendanceTodayStatus').textContent=!row?'Belum absen':row.check_out_at?'Sudah absen masuk & pulang':'Sudah absen masuk';
  document.getElementById('attendanceCheckInTime').textContent=attendanceFmtTime(row?.check_in_at);
  document.getElementById('attendanceCheckOutTime').textContent=attendanceFmtTime(row?.check_out_at);
@@ -3463,6 +3477,7 @@ function attendanceExportCSV(){
 }
 async function attendanceInit(){
   if(!currentUser)return;
+  await attendanceLoadEmployeeName();
   await attendanceLoadOffice();
   await attendanceLoadRecords();
   // Verifikasi lokasi berjalan otomatis setiap kali menu Absensi dibuka.
