@@ -3261,19 +3261,51 @@ async function attendanceLoadOffice(){
  }
 }
 async function attendanceStartCamera(){
+ const startBtn=document.getElementById('attendanceStartCamera');
+ const captureBtn=document.getElementById('attendanceCapture');
+ const box=document.getElementById('attendanceCameraBox');
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera membutuhkan HTTPS dan browser yang mendukung akses kamera.');
+  if(!window.isSecureContext){throw new Error('Halaman absensi harus dibuka melalui HTTPS. Buka alamat Netlify yang diawali https://.')}
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
+   throw new Error('Browser tidak menyediakan akses kamera. Pastikan membuka dashboard melalui HTTPS di Chrome/Edge terbaru, bukan dari pratinjau atau iframe.');
+  }
   attendanceStopCamera();
   attendancePhotoBlob=null;
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+  if(startBtn){startBtn.disabled=true;startBtn.textContent='Menghubungkan kamera...'}
+  let stream;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:960}}});
+  }catch(firstError){
+   // Beberapa perangkat/browser tidak mendukung constraint kamera depan; coba constraint paling sederhana.
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  }
   attendanceCameraStream=stream;
-  const box=document.getElementById('attendanceCameraBox');
   box.innerHTML='<video id="attendanceVideo" autoplay playsinline muted></video>';
-  const video=document.getElementById('attendanceVideo');video.srcObject=stream;await video.play();
-  document.getElementById('attendanceCapture').disabled=false;
+  const video=document.getElementById('attendanceVideo');
+  video.autoplay=true;video.playsInline=true;video.muted=true;video.srcObject=stream;
+  await new Promise((resolve,reject)=>{
+   if(video.readyState>=1){resolve();return}
+   video.onloadedmetadata=resolve;
+   video.onerror=()=>reject(new Error('Tampilan kamera gagal dimuat.'));
+   setTimeout(()=>reject(new Error('Kamera tidak merespons. Tutup aplikasi lain yang sedang memakai kamera lalu coba lagi.')),10000);
+  });
+  await video.play();
+  if(captureBtn)captureBtn.disabled=false;
   document.getElementById('attendanceRetake').style.display='none';
+  attendanceNotice('Kamera aktif. Silakan ambil foto selfie.');
   attendanceUpdateSubmitState();
- }catch(e){attendanceNotice('Kamera tidak dapat diakses: '+e.message,'error')}
+ }catch(e){
+  attendanceStopCamera();
+  let message=e?.message||'Kesalahan tidak diketahui';
+  if(e?.name==='NotAllowedError'||e?.name==='PermissionDeniedError')message='Izin kamera ditolak. Klik ikon gembok di samping alamat website → Izin situs → Kamera → Izinkan, lalu muat ulang halaman.';
+  else if(e?.name==='NotFoundError'||e?.name==='DevicesNotFoundError')message='Kamera tidak ditemukan. Pastikan perangkat memiliki kamera dan tidak sedang dilepas.';
+  else if(e?.name==='NotReadableError'||e?.name==='TrackStartError')message='Kamera sedang digunakan aplikasi lain. Tutup Zoom/Meet/aplikasi kamera, lalu coba lagi.';
+  else if(e?.name==='OverconstrainedError')message='Pengaturan kamera perangkat tidak cocok. Coba gunakan kamera lain atau browser terbaru.';
+  attendanceNotice('Kamera tidak dapat diaktifkan: '+message,'error');
+  if(box)box.innerHTML='<span>Kamera belum aktif. Periksa izin kamera browser.</span>';
+ }finally{
+  if(startBtn){startBtn.disabled=false;startBtn.textContent='Aktifkan Kamera'}
+ }
 }
 function attendanceStopCamera(){if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null}}
 function attendanceCapturePhoto(){
