@@ -4714,6 +4714,35 @@ function printPayment(paymentId){
   }
 }
 </style>
+<style id="raihan-dashboard-cards-match-reference">
+/* Samakan kartu statistik dengan referensi: warna solid cerah + teks putih */
+#dashboard .cards.dashboard-stat-cards>.stat-card{
+  color:#fff!important;
+  border:0!important;
+  border-radius:2px!important;
+  box-shadow:0 5px 14px rgba(20,35,30,.10)!important;
+}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-jamaah{background:#08b9df!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-lunas{background:#09aa67!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-belum{background:#f2a10b!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-paket{background:#e14b3f!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-terbayar{background:#655fb4!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card.stat-sisa{background:#087db8!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card .label,
+#dashboard .cards.dashboard-stat-cards>.stat-card .num,
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-link,
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-link span{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-icon{color:rgba(255,255,255,.78)!important;opacity:1!important}
+#dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
+  background:rgba(0,0,0,.12)!important;
+  border-top:1px solid rgba(255,255,255,.12)!important;
+}
+</style>
 </head><body><div class="page"><div class="head"><div class="company">PT RAIHAN ALYA TOUR</div><div class="sub">Palangka Raya, Kalimantan Tengah</div></div><div class="title">BUKTI PEMBAYARAN</div><div class="meta"><b>No. Nota:</b> '+esc(inv)+'<br><b>Tanggal:</b> '+esc(formatDateID(p.payment_date))+'<br><b>'+ (group?'Group':'Jamaah') +':</b> '+esc(label)+'</div>'+ (group?'<table><thead><tr><th>No</th><th>Nama Jamaah</th><th>Paket</th><th class="right">Harga</th></tr></thead><tbody>'+rows+'</tbody></table>':'') +'<div class="summary"><div><span>Total Tagihan</span><b>'+rupiah(total)+'</b></div><div><span>Pembayaran Ini</span><b>'+rupiah(paid)+'</b></div><div><span>Metode</span><b>'+esc(p.method||'-')+'</b></div><div><span>Bank</span><b>'+esc(p.bank||'-')+'</b></div><div><span>Keterangan</span><b>'+esc(displayPaymentNote(p)||'-')+'</b></div><div class="grand"><span>Terima Pembayaran</span><b>'+rupiah(paid)+'</b></div></div><div class="sign"><div>Admin / Petugas<div class="space"></div>(________________)</div><div>Jamaah<div class="space"></div>(________________)</div></div></div></body></html>');
   w.document.close();
   w.focus();
