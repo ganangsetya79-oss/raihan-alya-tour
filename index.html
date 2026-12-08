@@ -5755,20 +5755,8 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
         amountParts=members.map((m,i)=>Number(existingAllocations.find(a=>String(a.id)===String(m.id))?.amount??amountParts[i]));
         discountParts=members.map((m,i)=>Number(existingAllocations.find(a=>String(a.id)===String(m.id))?.discount??discountParts[i]));
       }
-      for(let i=0;i<members.length;i++){
-        const enteredAmount=window.prompt('Nominal pembayaran untuk '+(members[i].nama||'Jamaah')+' (Rp). Total harus '+rupiah(amount)+'.',String(amountParts[i]));
-        if(enteredAmount===null)return;
-        const parsedAmount=Math.round(Number(String(enteredAmount).replace(/[^0-9,-]/g,'').replace(',','.')));
-        if(!Number.isFinite(parsedAmount)||parsedAmount<0){notice('Nominal alokasi tidak valid untuk '+(members[i].nama||'jamaah')+'.','error');return}
-        amountParts[i]=parsedAmount;
-        if(discount>0){
-          const enteredDiscount=window.prompt('Diskon untuk '+(members[i].nama||'Jamaah')+' (Rp). Total diskon harus '+rupiah(discount)+'.',String(discountParts[i]));
-          if(enteredDiscount===null)return;
-          const parsedDiscount=Math.round(Number(String(enteredDiscount).replace(/[^0-9,-]/g,'').replace(',','.')));
-          if(!Number.isFinite(parsedDiscount)||parsedDiscount<0){notice('Nominal diskon tidak valid untuk '+(members[i].nama||'jamaah')+'.','error');return}
-          discountParts[i]=parsedDiscount;
-        }else discountParts[i]=0;
-      }
+      // Alokasi otomatis dibagi rata agar penyimpanan tidak bergantung pada window.prompt
+      // yang dapat diblokir browser. Sisa pembagian rupiah diberikan berurutan ke anggota awal.
       if(amountParts.reduce((sum,v)=>sum+v,0)!==amount){notice('Jumlah alokasi individu harus sama persis dengan total pembayaran '+rupiah(amount)+'.','error');return}
       if(discountParts.reduce((sum,v)=>sum+v,0)!==discount){notice('Jumlah alokasi diskon harus sama persis dengan total diskon '+rupiah(discount)+'.','error');return}
       const overAllocated=members.findIndex((m,i)=>amountParts[i]+discountParts[i]>balances[i]+1);
