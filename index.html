@@ -5787,12 +5787,24 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
       notice('Pembayaran belum tersimpan: data tidak berhasil diperbarui. Periksa izin UPDATE (RLS) tabel payments di Supabase.','error');return;
     }
     const changedId=editingPaymentId;
+    // Lepaskan indikator simpan segera setelah Supabase mengonfirmasi transaksi.
+    // Refresh data dilakukan terpisah agar proses muat ulang tidak membuat tombol macet.
+    form.dataset.processing="0";
+    form.dataset.submitLock="0";
+    clearTimeout(form._loadingTimer);
+    setFormLoading(form,false);
     cancelPaymentEdit();
-    await loadData();renderAll();
     addActivityLog((wasEdit?'Memperbarui':'Mencatat')+' pembayaran '+rupiah(amount)+' untuk '+(isGroupMemberAllocation?selectedValues.length+' anggota':'jamaah/group')+'.');
     notice(wasEdit?'Pembayaran berhasil diperbarui.':(isGroupMemberAllocation?'Pembayaran berhasil disimpan untuk '+selectedValues.length+' anggota.':'Pembayaran berhasil disimpan.'));
     const sheetPayloads=payloads.map(p=>({...p,id:changedId||undefined}));
     Promise.race([Promise.all(sheetPayloads.map(p=>syncToSpreadsheet('pembayaran',p))),new Promise(resolve=>setTimeout(()=>resolve(false),5000))]).catch(err=>console.warn('Sinkronisasi spreadsheet pembayaran gagal:',err));
+    try{
+      await Promise.race([loadData(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Refresh data melewati batas waktu.')),10000))]);
+      renderAll();
+    }catch(refreshErr){
+      console.warn('Pembayaran tersimpan, tetapi refresh data gagal:',refreshErr);
+      notice('Pembayaran sudah tersimpan. Tampilan belum berhasil diperbarui; silakan muat ulang halaman.','error');
+    }
   }catch(err){
     console.error('Proses pembayaran error:',err);
     notice('Pembayaran gagal diproses: '+(err?.message||'Kesalahan tidak diketahui'),'error');
