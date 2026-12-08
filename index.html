@@ -1988,7 +1988,7 @@ body #dashboard .cards.dashboard-stat-cards>.stat-card .stat-link{
   <div class="payment-search-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg><span>Centang satu jamaah untuk pembayaran pribadi. Pada Pembayaran Group, pilih Group untuk semua anggota atau centang beberapa anggota tertentu.</span></div>
 </div>
       <div><label>Nominal Pembayaran</label><input id="paymentAmount" type="number" min="1" required placeholder="Contoh: 5000000"></div>
-      <div><label>Diskon / Potongan Tagihan</label><input id="paymentDiscount" type="number" min="0" value="0" placeholder="Contoh: 500000"></div>
+      <div><label>Diskon / Potongan Tagihan</label><input id="paymentDiscount" type="text" inputmode="numeric" autocomplete="off" value="0" placeholder="Contoh: 500.000"></div>
       <div class="full" style="font-size:12px;color:#687078">Diskon mengurangi total tagihan jamaah. Nilai diskon bukan uang masuk.</div>
       <div><label>Tanggal Pembayaran</label><input id="paymentDate" type="date" required></div>
       <div><label>Metode Pembayaran</label>
@@ -5721,7 +5721,11 @@ document.getElementById('paymentForm').addEventListener('submit',async e=>{
     const selectedJamaah=(data||[]).find(x=>String(x.id)===String(selectedId));
     if(!selectedId||!selectedJamaah){notice('Pilih nama jamaah atau anggota group terlebih dahulu.','error');return}
     const amount=Number(document.getElementById('paymentAmount').value);
-    const discount=Math.max(0,Number(document.getElementById('paymentDiscount').value)||0);
+    const discountRaw=String(document.getElementById('paymentDiscount').value||'').trim();
+    if(discountRaw.includes('-')){notice('Diskon tidak boleh negatif.','error');return}
+    const discountDigits=discountRaw.replace(/\D/g,'');
+    const discount=discountDigits?Number(discountDigits):0;
+    if(!Number.isSafeInteger(discount)){notice('Nominal diskon tidak valid.','error');return}
     const payment_date=document.getElementById('paymentDate').value;
     const method=document.getElementById('paymentMethod').value;
     const bank=document.getElementById('paymentBank').value;
